@@ -15,7 +15,7 @@ View your local preview at `http://localhost:3000`.
 
 ## Development
 
-For detailed development instructions, see [development.mdx](development.mdx).
+For contributor guidelines, see [AGENTS.md](AGENTS.md) and [docs/style/mintlify-writing.md](docs/style/mintlify-writing.md).
 
 ## Links
 
