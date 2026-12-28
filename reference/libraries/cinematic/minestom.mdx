@@ -110,6 +110,23 @@ Set `group.speed`, pause or resume between frames. Drive only the group while it
 
 `Playback.sequence` applies time and weather to the viewer and restores the current world settings on close. Dimensions without a default clock skip time overrides. Custom camera adapters can implement `SceneView` or sample `plan.environment(seconds)` directly. Camera shake is included in `plan.sample(seconds)`.
 
+### Keep spectators out of the shot
+
+The camera hides each viewer's own HUD. Other viewers and their nameplates can still appear in the shot. If the host owns Minestom's visibility predicate, compose its existing policy with a check for the other group members. Keep actors visible.
+
+```kotlin
+val audience = viewers.toSet()
+val original = visibilityPolicyFor(player)
+player.updateViewerRule { entity ->
+    original.test(entity) && !(entity is Player && entity in audience)
+}
+run.completion.thenAccept {
+    if (player.isOnline) player.updateViewerRule(original)
+}
+```
+
+Here `run` is the viewer’s playback. The host supplies `visibilityPolicyFor` and keeps control of the original predicate. Install the rule before the first tick. If other plugins also manage visibility, add and remove the restriction in their shared policy so later changes survive cleanup.
+
 ### Terrain and connection lifecycle
 
 Implement `DisplayCamera.Terrain` for your world. Preparation may wait up to five seconds. During playback a missing window fails the flight. The demo preloads a narrow corridor and sends a moving window of terrain packets to one viewer. It assumes a static test world. It does not migrate entity tracking or confirm client rendering. Production hosts must integrate their own chunk and visibility policies.
