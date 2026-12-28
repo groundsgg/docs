@@ -3,11 +3,11 @@ title: "Edit cinematics on Paper"
 description: "Set up the optional Paper editor, build camera paths in game and preview a sequence in a BuildSystem world."
 ---
 
-Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/4d5db151d818e3178461bdb7d8f2fcf00079715c) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
+Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/bf0bb4a10a38557a0bc3aaed6daa058cfd8e13d9) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
 
 ## Build the plugin
 
-Use JDK 25, access to the plugin's Grounds packages and a local checkout of [library-cinematic](https://github.com/groundsgg/library-cinematic/tree/62e0dc08438852153c2523f3a522902472ef03d6) containing the `cinematic-editor` module. The linked revision is the tested companion to this editor. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`. This is an opt-in build while the editor is unpublished. The standard build keeps its existing command set.
+Use JDK 25, access to the plugin's Grounds packages and a local checkout of [library-cinematic](https://github.com/groundsgg/library-cinematic/tree/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1) containing the `cinematic-editor` module. The linked revision is the tested companion to this editor. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`. This is an opt-in build while the editor is unpublished. The standard build keeps its existing command set.
 
 ```sh
 ./gradlew -PcinematicLibrary=/absolute/path/to/library-cinematic test build
@@ -23,7 +23,7 @@ The resulting `paper/build/libs/plugin-scene-editor-paper.jar` contains the shar
 4. Save with `/cine save intro` and `grounds.scene.save`. Another builder can use `/cine load intro` in the same world. If the file exists, load its current revision before replacing it. A conflict leaves your draft open so you can save under a different name.
 5. Save before `/cine exit`, changing worlds or disconnecting. All three actions discard the open draft and remove its displays.
 
-Routes live in `<world>/cinematics/<name>.json` alongside the scene. The plugin reads draft versions 1–4. A pan requires at least version 3 and custom effect settings require version 4. See the [asset format reference](/reference/libraries/cinematic/formats). This build handles world-local authoring only. Map publication and quest or NPC triggers are separate integrations.
+Routes live in `<world>/cinematics/<name>.json` alongside the scene. The plugin reads draft versions 1–5. A pan requires at least version 3 and custom effect settings require version 4. Scene settings require version 5. See the [asset format reference](/reference/libraries/cinematic/formats). This build handles world-local authoring only. Map publication and quest or NPC triggers are separate integrations.
 
 ## Editing with the Paper hotbar
 
@@ -47,6 +47,8 @@ Left-click the gold look target or select slot 4 to move the target with the sam
 The Paper 26.4.1 adapter uses a private client hotbar. Inventory edits and drops are blocked during editing. Save and run `/cine exit` to return to building with your original items and slot.
 
 ## Timeline
+
+Use **Apply + scene** on a cue or open `/cine scene 2` for point two. Set the day tick, weather, camera shake in degrees, duration in seconds and an optional namespaced event. The preview uses the same [scene tracks](/reference/libraries/cinematic/formats#scene-tracks) as the Minestom runtime. Markers are stored for plugins and have no gameplay effects in the editor.
 
 Load a route and choose Timeline in the F menu or run `/cine timeline`. Each page shows up to five points. The left column opens events at the listed arrival time. T marks a subtitle, S a sound and FX a visual change. Hover for details. The right column edits speed, hold and movement. A hard cut holds the outgoing shot for its normal travel time and then jumps directly to the next point. The last row edits the final hold.
 

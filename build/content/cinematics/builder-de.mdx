@@ -52,6 +52,17 @@ Die Tasten gelten für die Standardbelegung. Bei einem Sprung bleiben übersprun
 - **Timeline** – Öffne `/cine timeline`. Links bearbeitest du Untertitel, Geräusch und Filter. Rechts stellst du die Bewegung zum nächsten Punkt ein. Beim harten Schnitt bleibt das Bild bis zur nächsten Ankunft stehen.
 - **Effekte** – Über **Übernehmen + Effekte** oder `/cine effects 2` stellst du den Übergang, seine Dauer und Stärke sowie Vignette und Leuchten ein. **Beibehalten** übernimmt den bisherigen Wert, **0 %** schaltet die jeweilige Ebene aus. Blende Kinobalken später mit derselben Stärke wieder aus. Plane nach einer Schwarzblende eine Aufblende ein, wenn die Szene weitergeht.
 
+## Tageszeit, Wetter und Kamerawackeln
+
+Öffne in der Timeline einen Punkt und wähle **Übernehmen + Szene**. Mit `/cine scene 2` gelangst du direkt zu Punkt 2. Scrolle bei kleiner Auflösung nach unten zu **Übernehmen**.
+
+1. Setze am ersten Punkt die Tageszeit auf `11500` und das Wetter auf **Klar**.
+2. Wähle am nächsten Punkt `18000` und **Gewitter**. Beim Abspielen wird es bis zu diesem Punkt dunkel und der Regen nimmt zu.
+3. Trage für Kamerawackeln `2,5` und als Dauer `1` ein. Die Kamera wackelt ab der Ankunft eine Sekunde lang. Mit `0` stoppst du eine laufende Bewegung.
+4. Prüfe die Szene mit `/cine camera`. Die Vorschau verändert nur deine Ansicht. Nach dem Abbruch siehst du die vorherige Tageszeit und das Wetter wieder.
+
+Leere Zeitfelder und **Beibehalten** setzen keinen neuen Wert. Das Feld **Plugin-Ereignis** ist optional. Trage dort nur mit dem Entwickler vereinbarte Namen wie `demo:storm` ein. Beim Vorführen im Editor werden keine Spielaktionen ausgelöst.
+
 ## Entwurf und Export
 
 `/cine save intro` schreibt den bearbeitbaren Entwurf nach `<Welt>/cinematics/intro.json`. `/cine export intro` erstellt aus deinem aktuellen Stand zwei weitere Dateien.

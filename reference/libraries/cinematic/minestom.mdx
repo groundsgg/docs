@@ -3,7 +3,7 @@ title: "Minestom camera demo"
 description: "Run the local demo, edit a path, load the optional resource pack and integrate playback into a Minestom host."
 ---
 
-Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/47e758cd5f3d8079e47f48dc863e93706be4083c). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
+Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
 
 Run `./gradlew :examples:minestom:run` with JDK 25. Connect a Java Edition 26.4.1 client to `127.0.0.1:25589`. The offline test server listens on loopback only. Keep it local. It creates a disposable world with lit landmarks.
 
@@ -58,7 +58,7 @@ Add two camera points, face the starting direction and run `/cine pan 0`. Turn t
 
 The Minestom demo plays the draft with `/cine play`. When embedding `CameraEditor`, set `previewDraft` to render the full draft using `Playback.sequence(draft.compile(), ...)`. The original flight callback receives only the path.
 
-Pan times scale proportionally when a route edit changes total duration. Removing all but one camera point clears the pan. Drafts with pans use version 3, or version 4 when they also contain custom effect settings. Export keeps the pan in the sequence and leaves the path reusable.
+Pan times scale proportionally when a route edit changes total duration. Removing all but one camera point clears the pan. Drafts with pans use version 3, or version 4 with custom effects. Scene cues use version 5. Export keeps the pan in the sequence and leaves the path reusable.
 
 ## Integrating the experimental adapter
 
@@ -87,6 +87,28 @@ Continue ticking during pauses to detect world changes. The example uses the fol
 The completion stage resolves after cleanup. Natural completion yields `COMPLETED`. Timeout, playback errors and cleanup errors yield `FAILED`. Exceptions from tick operations still reach the host. A callback can start a replacement once the previous camera is released. Remove the old session by identity to avoid discarding its replacement.
 
 At normal speed, new transitions use the resource pack's client clock. Paused and rate-adjusted transitions use discrete shader levels driven by the playback clock. One-shot sounds already sent to the client continue at their original speed. Resuming does not replay them.
+
+### Groups and plugin events
+
+Create one playback per viewer from the same compiled plan. Drive the group once per server frame on one owner thread. Keep each viewer’s terrain provider and camera private.
+
+```kotlin
+val plan = files.load("storm")
+val members = viewers.map { player ->
+    Playback.sequence(plan, anchor, player, terrainFor(player)).apply {
+        onEvent = { name, arrival ->
+            if (name == "demo:storm") showStormHint(player, arrival.shot)
+        }
+    }
+}
+val group = PlaybackGroup(members)
+```
+
+Call `group.tick(System.nanoTime())` until `group.finished`. The first frame waits for all viewers still preparing. A viewer who misses the five-second timeout fails individually. Handle tick exceptions at the host boundary. Remaining viewers still receive their frame. Call `group.close()` on shutdown. For an individual departure close only that member.
+
+Set `group.speed`, pause or resume between frames. Drive only the group while it owns the members. Markers fire once per viewer per arrival, including both arrivals at a cut. A late frame delivers all crossed markers in order. Deduplicate any group-wide action in the host.
+
+`Playback.sequence` applies time and weather to the viewer and restores the current world settings on close. Dimensions without a default clock skip time overrides. Custom camera adapters can implement `SceneView` or sample `plan.environment(seconds)` directly. Camera shake is included in `plan.sample(seconds)`.
 
 ### Terrain and connection lifecycle
 

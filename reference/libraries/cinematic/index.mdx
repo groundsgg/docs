@@ -3,7 +3,7 @@ title: "Cinematic library"
 description: "Sample camera paths, follow moving targets and control timed playback from Java or Kotlin."
 ---
 
-[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/64b40b6a0ec4df9778af3cd75431f8097d4db462) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
+[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
 
 <CardGroup cols={2}>
   <Card
@@ -31,7 +31,7 @@ With JDK 25 installed, run these commands from a fresh checkout. Gradle resolves
 ./gradlew -p examples/java run
 ```
 
-The [Java example](https://github.com/groundsgg/library-cinematic/tree/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/java) is a separate Gradle build. It reads the version from `version.txt` and resolves `gg.grounds:cinematic-core` from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library. See [Contributing and releases](/reference/libraries/cinematic/contributing) for API documentation and package checks.
+The [Java example](https://github.com/groundsgg/library-cinematic/tree/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/java) is a separate Gradle build. It reads the version from `version.txt` and resolves `gg.grounds:cinematic-core` from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library. See [Contributing and releases](/reference/libraries/cinematic/contributing) for API documentation and package checks.
 
 The core requires no server, player account, Grounds services, private repositories, resource packs or credentials. Supply your own clock and world coordinates. Host-specific playback, permissions and networking belong in separate adapters.
 
@@ -76,17 +76,17 @@ Yaw and pitch use degrees. Zero faces +Z, positive yaw turns toward −X and pos
 
 For Minestom, set `playback.aim = moving` for one viewer. Supply target positions relative to the playback anchor. Return `null` if the subject disappears. The camera then uses the shot's pan or the path's original look target. Live tracking uses elapsed time across the whole sequence. Each recorded pan starts on its own shot clock.
 
-Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
+Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
 
 ## Sharing routes between platforms
 
 The `cinematic-editor` module exposes `CameraDraft`, `RouteEditor`, `DraftFiles` and `routeGeometry` in `gg.grounds.cinematic.editor`. It depends on the core and Gson. It has no Minecraft server or Grounds service dependencies. Java callers should import the editor package and recompile. The Minestom package retains Kotlin aliases for `CameraDraft` and `CameraNode`.
 
-Use `CameraDraft.fromJson(json)` for [draft versions 1–4](/reference/libraries/cinematic/formats). With at least two points, use `draft.flight` for motion alone or `draft.compile()` for the pan and event timeline as well. Call `routeGeometry(draft, selected)` with a zero-based point index or `null` for the overview. Each beam describes two absolute endpoints, width and tint. Labels carry a role, point number and timing. Hosts handle language, visibility, permissions and entity lifetime.
+Use `CameraDraft.fromJson(json)` for [draft versions 1–5](/reference/libraries/cinematic/formats). With at least two points, use `draft.flight` for motion alone or `draft.compile()` for the pan and event timeline as well. Call `routeGeometry(draft, selected)` with a zero-based point index or `null` for the overview. Each beam describes two absolute endpoints, width and tint. Labels carry a role, point number and timing. Hosts handle language, visibility, permissions and entity lifetime.
 
 ## Reusable camera paths and sequences
 
-A [camera path](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
+A [camera path](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
 
 ```kotlin
 val files = CinematicFiles(Path.of("examples/cinematics"))

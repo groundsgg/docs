@@ -19,6 +19,7 @@ Use the first applicable row for each document. The writers select the version f
 
 | Content                                                   | Draft | Sequence |
 | --------------------------------------------------------- | ----- | -------- |
+| Any cue with a `scene` object                             | 5     | 4        |
 | Any cue with non-default `effects`, with or without a pan | 4     | 3        |
 | A pan without custom effects                              | 3     | 2        |
 | A point event or hard cut without a pan or custom effects | 2     | 1        |
@@ -28,12 +29,12 @@ A camera path always uses version 1. Store cuts on its points. Store events and 
 
 ## Points and shots
 
-- Follow the [draft](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/routes/timeline.json) and [path](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/paths/terrace.json) examples. Each point needs `position` and `lookAt` as three finite numbers in XYZ order, `holdSeconds` from 0 to 600, `speed` from 0.1 to 100 blocks per second and `easing` set to `CONSTANT` or `SMOOTHSTEP`. Coordinates are limited to ±30,000,000. Adjacent positions must differ. Keep the target distinct from the camera throughout the flight.
+- Follow the [draft](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/routes/timeline.json) and [path](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/paths/terrace.json) examples. Each point needs `position` and `lookAt` as three finite numbers in XYZ order, `holdSeconds` from 0 to 600, `speed` from 0.1 to 100 blocks per second and `easing` set to `CONSTANT` or `SMOOTHSTEP`. Coordinates are limited to ±30,000,000. Adjacent positions must differ. Keep the target distinct from the camera throughout the flight.
 - A draft can hold up to 128 points. Playback and export require at least two. The route editor also limits the preview to 3,200 blocks and 8,192 vertices. For a stationary pan, use a hold on a point.
 - In drafts, put the outgoing `cut` boolean inside the optional [timeline object](#point-timeline). On a path, include `cut` on every point and omit `timeline`. A cut holds the outgoing pose until the next arrival. The final point has no outgoing leg.
-- A sequence contains 1–128 ordered shots. Each requires a `path` ID and a `cues` array, which may be empty. Use one cue per referenced point. Include `point` (one-based), `caption`, `sound`, `grade` and `transition`. Use the same values as the draft timeline. See [two shots on one path](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/sequences/reprise.json).
-- An optional [pan](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/sequences/pan.json) belongs at the draft root or inside a shot. Its 1–128 keys use strictly increasing seconds relative to the shot, within the flight duration. Yaw and pitch are degrees. Pitch ranges from −90 to 90.
-- Optional [effect settings](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/sequences/layers.json) belong inside an event. Transition duration uses milliseconds. See [supported durations and strengths](#layering-effects). Color, bloom, vignette and bars can persist across shots. Set or clear them explicitly when a shot needs a different look.
+- A sequence contains 1–128 ordered shots. Each requires a `path` ID and a `cues` array, which may be empty. Use one cue per referenced point. Include `point` (one-based), `caption`, `sound`, `grade` and `transition`. Use the same values as the draft timeline. See [two shots on one path](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/reprise.json).
+- An optional [pan](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/pan.json) belongs at the draft root or inside a shot. Its 1–128 keys use strictly increasing seconds relative to the shot, within the flight duration. Yaw and pitch are degrees. Pitch ranges from −90 to 90.
+- Optional [effect settings](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/layers.json) belong inside an event. Transition duration uses milliseconds. See [supported durations and strengths](#layering-effects). Color, bloom, vignette and bars can persist across shots. Set or clear them explicitly when a shot needs a different look.
 
 ## Point timeline
 
@@ -55,7 +56,7 @@ Create a new `Timeline(draft)` per playback and call `advance(elapsedSeconds)` w
 
 ## Layering effects
 
-Build the matching pack with `./gradlew :examples:minestom:cinematicPack`. Try `/sequence layers pack` in the Minestom demo after enabling it. The [example](https://github.com/groundsgg/library-cinematic/blob/64b40b6a0ec4df9778af3cd75431f8097d4db462/examples/cinematics/sequences/layers.json) combines a warm grade, vignette and bloom with half-height letterboxing, then fades to black.
+Build the matching pack with `./gradlew :examples:minestom:cinematicPack`. Try `/sequence layers pack` in the Minestom demo after enabling it. The [example](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/layers.json) combines a warm grade, vignette and bloom with half-height letterboxing, then fades to black.
 
 Add an optional `effects` object to a cue. Drafts that use it export as version 4 and sequences as version 3. Older documents retain their defaults.
 
@@ -72,9 +73,29 @@ Add an optional `effects` object to a cue. Drafts that use it export as version 
 - Vignette and bloom each accept 0–100 percent in steps of five. Omit a layer to retain its current value or set it to zero to disable it. Explicit layers override the matching legacy grade. Use WARM or NOIR for independent color grading.
 - The pack animates normal transitions per frame. Pause, seek and interrupted ramps use matching static levels. Without pack support, camera motion, captions and sounds still work.
 
+## Scene tracks
+
+Use a `scene` object inside a point cue. Run `/sequence storm` to see the [example sequence](https://github.com/groundsgg/library-cinematic/blob/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1/examples/cinematics/sequences/storm.json) in the Minestom demo.
+
+```json
+{
+  "timeOfDay": 18000,
+  "weather": "THUNDER",
+  "shake": 2.5,
+  "shakeSeconds": 1,
+  "event": "demo:storm"
+}
+```
+
+All fields are optional. Consecutive time keys interpolate forward modulo 24000 ticks. Values range from 0 to 23999. Weather keys blend rain and thunder between `CLEAR`, `RAIN` and `THUNDER`. Before the first key each track follows the world. The last setting persists until cleanup. At a shared shot boundary the last key on each track wins.
+
+Shake rotates the viewing direction by up to 0–10 degrees per axis. A new shake replaces the previous one. Zero stops it. Duration defaults to one second and must be positive and at most 600 seconds. A final shake can extend the camera duration beyond the final hold.
+
+An event is a namespaced marker. The namespace accepts 1–48 lowercase letters, digits, dots, underscores or hyphens. The path accepts the same characters and slashes, up to 80 characters. Map markers to explicit handlers in your plugin. Never execute arbitrary asset text as commands.
+
 ## Validate before playback
 
-Compile against the target asset directory to catch missing paths, out-of-range cue numbers and pans longer than their paths. Parsing a sequence alone cannot check those references. With the Minestom distribution built, run this from the [library repository root](https://github.com/groundsgg/library-cinematic/tree/64b40b6a0ec4df9778af3cd75431f8097d4db462) using JDK 25.
+Compile against the target asset directory to catch missing paths, out-of-range cue numbers and pans longer than their paths. Parsing a sequence alone cannot check those references. With the Minestom distribution built, run this from the [library repository root](https://github.com/groundsgg/library-cinematic/tree/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1) using JDK 25.
 
 ```sh
 ./gradlew :examples:minestom:installDist
