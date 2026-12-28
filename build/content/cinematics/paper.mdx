@@ -1,17 +1,19 @@
 ---
 title: "Edit cinematics on Paper"
-description: "Set up the optional Paper editor, build camera paths in game and preview a sequence in a BuildSystem world."
+description: "Set up the Paper editor, build camera paths in game and preview a sequence in a BuildSystem world."
 ---
 
-Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/bf0bb4a10a38557a0bc3aaed6daa058cfd8e13d9) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
+Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/26e9c13bc44f5dc9b1f00a66846af359e387ef27) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
 
 ## Build the plugin
 
-Use JDK 25, access to the plugin's Grounds packages and a local checkout of [library-cinematic](https://github.com/groundsgg/library-cinematic/tree/fd9ee4642369b719f9ecd1a576bf84a1fcf3cbc1) containing the `cinematic-editor` module. The linked revision is the tested companion to this editor. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`. This is an opt-in build while the editor is unpublished. The standard build keeps its existing command set.
+Use JDK 25 and access to the plugin's Grounds packages. The linked plugin revision includes the editor by default through `gg.grounds:cinematic-editor:0.1.0`. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
 
 ```sh
-./gradlew -PcinematicLibrary=/absolute/path/to/library-cinematic test build
+./gradlew test build
 ```
+
+For local library development, add `-PcinematicLibrary=/absolute/path/to/library-cinematic` to substitute your checkout for the published dependency.
 
 The resulting `paper/build/libs/plugin-scene-editor-paper.jar` contains the shared camera core, route editor and Paper adapter. Use it as the Scene Editor in a build server with BuildSystem installed. The camera adapter was tested on Paper 26.4.1. Minestom is not needed.
 
@@ -23,7 +25,13 @@ The resulting `paper/build/libs/plugin-scene-editor-paper.jar` contains the shar
 4. Save with `/cine save intro` and `grounds.scene.save`. Another builder can use `/cine load intro` in the same world. If the file exists, load its current revision before replacing it. A conflict leaves your draft open so you can save under a different name.
 5. Save before `/cine exit`, changing worlds or disconnecting. All three actions discard the open draft and remove its displays.
 
-Routes live in `<world>/cinematics/<name>.json` alongside the scene. The plugin reads draft versions 1–5. A pan requires at least version 3 and custom effect settings require version 4. Scene settings require version 5. See the [asset format reference](/reference/libraries/cinematic/formats). This build handles world-local authoring only. Map publication and quest or NPC triggers are separate integrations.
+Routes live in `<world>/cinematics/<name>.json` alongside the scene. The plugin reads draft versions 1–5. A pan requires at least version 3 and custom effect settings require version 4. Scene settings require version 5. See the [asset format reference](/reference/libraries/cinematic/formats). See [Map bundles](#map-bundles) for export and validation.
+
+## Map bundles
+
+Keep the world-local `cinematics/` directory intact when pushing or pulling a world. Editable drafts at its root can be incomplete. Export playable content with `/cine export intro` and try it with `/cine sequence intro` before pushing.
+
+The map validation change checks exported `paths/*.json` and `sequences/*.json` against the files in the same upload. A missing path, invalid point, overlong pan or malformed asset fails derivation with a `CINEMATIC` problem and a file path. Each export is limited to 256 KiB. Combined exports use the worker's scene byte limit. These checks require the updated map worker.
 
 ## Editing with the Paper hotbar
 
