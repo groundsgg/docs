@@ -117,3 +117,15 @@ for (var id : java.util.List.of("reprise", "pan", "layers")) {
 ```
 
 Use `/exit` to leave JShell. Replace the example paths and IDs to check your own files. Loading validates the files and references. Check the actual world, chunk visibility and resource pack on the playback server.
+
+## Actor tracks in the 0.2.0 test build
+
+A nonempty `stage` selects draft version 6 and sequence version 5. Camera paths stay at version 1. Older documents retain their previous encoding when edited without a stage. Deploy an actor-aware reader before exporting these scenes.
+
+- `stage.actors` holds up to 32 roles with unique local IDs. A role has a `source` of `MODEL`, `TEMPLATE` or `WORLD`, a host lookup key called `reference`, and arrays for `points`, `clips` and `gaze`. World control requires an explicit grant. The names `camera`, `player`, `fixed` and `recorded` are reserved.
+- Each waypoint describes feet position, yaw in degrees, hold in seconds, outgoing speed in blocks per second, motion and a cut flag. Custom movement specifies a model clip. Each route starts at zero and the last position persists.
+- Clip windows use absolute start and duration in seconds. A manual clip overrides movement or speech. A completed one-shot yields to automatic motion. An unsupported automatic clip falls back to idle or the neutral pose. Renderers may honor the optional blend time.
+- `stage.focus` controls camera tracking. Actor gaze uses the same keys. Each key defines start, target, anchor, offset, transition duration and easing. Fixed targets use the offset as an absolute scene position. A missing target or a target coinciding with the eye falls back to the recorded view.
+- Each role accepts 1–128 points, up to 128 clip windows and up to 128 gaze keys. Keep each track ordered. Overlapping clip windows or gaze transitions are invalid. The timing budget is the sum of shot durations, excluding any trailing camera shake.
+
+Compile before acquiring resources. An unresolved world or template binding must fail before the viewer takes control of the camera. Use one actor session per viewer and keep all coordinates in the same scene space as the camera.

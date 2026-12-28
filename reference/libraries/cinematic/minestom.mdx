@@ -180,3 +180,37 @@ Minestom applies static keys first, then bloom, vignette, letterbox and fade. Th
 ## Shared adapter checks
 
 The Gradle test fixtures provide `DemoRoutes.corner()` (five points, 24 seconds) and `DemoRoutes.longFlight()` (512 blocks, 64 seconds). Compare both adapters at identical elapsed times. With a world origin aligned to chunk boundaries the short path crosses x = 16. The long path tests distance numerically. Chunk visibility, camera motion and private editor displays still require in-client verification.
+
+## Test scene actors with the 0.2.0 branch
+
+Use the actor branch of the library, JDK 25 and the same Java client as above. The standalone example has no NPC library or server dependency to install separately.
+
+```bash
+./gradlew :examples:minestom:run
+```
+
+Connect to `127.0.0.1:25589` and run `/sequence market`. The demo builds a market square and sends an armor stand only to the current viewer. The guard walks through the gate, turns toward the camera and waves. Use `/sequence market pack` only with the matching example pack enabled for the fade. Run `/pause`, `/resume` and `/skip` to check that the guard follows the playback clock and disappears on cleanup.
+
+### Integrate a host renderer
+
+Use one provider per viewer. The following example uses `MarketGuard` from the demo source. The example uses an origin of zero. For a translated scene, add the same origin when rendering the root and subtract it from live targets.
+
+```kotlin
+val plan = CinematicFiles(directory).load("market")
+val run = Playback.sequence(plan, Vec.ZERO, player, terrain)
+run.bindActors(ActorProvider { actor ->
+    require(actor.source == ActorSource.MODEL && actor.reference == "guard")
+    MarketGuard(player)
+})
+run.start(System.nanoTime())
+```
+
+Tick the playback as shown above. The provider should reserve a hidden visual during preparation. It receives the sampled root, local clip time and head pose during rendering. Report a live speaking interval through `ActorBinding.speaking` to select an available talk clip while the actor is idle. Leave a missing clip in its neutral pose. Cleanup runs on completion, skip, interruption and failed preparation.
+
+For synchronized groups, build each playback with the same compiled plan and its own private bindings. A shared world NPC needs a single controller. Never grant every viewer an independent lease on the same actor.
+
+### Optional NPC integration
+
+Use `./gradlew -PwithNpc :cinematic-npc:build` with access to the GitHub Packages repository for `gg.grounds:npc-core:2.1.0`. Gradle reads `github.user` and `github.token` or the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`. The default standalone build excludes this adapter.
+
+Create one `NpcActors` registry per world. Its `provider` accepts a factory for private visuals and an optional authorized controller for world actors. An `NpcVisual` supplies the model, applies model-local part matrices at the requested root and releases its resources on close. The adapter samples the NPC model at the exact clip time. Keep the host's automatic animation driver suspended while a shared visual is under cinematic control and restore it on release.
