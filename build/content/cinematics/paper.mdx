@@ -3,17 +3,17 @@ title: "Edit cinematics on Paper"
 description: "Set up the Paper editor, build camera paths in game and preview a sequence in a BuildSystem world."
 ---
 
-Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/feat/cinematic-studio-030) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
+Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/main) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
 
 ## Build the plugin
 
-Use JDK 25 and access to the plugin's Grounds packages. For Studio testing, check out `feat/cinematic-studio-030` in both the plugin and [library](https://github.com/groundsgg/library-cinematic/tree/feat/cinematic-studio-030). The plugin targets `gg.grounds:cinematic-editor:0.3.0`. Use the local checkout until the package is published. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
+Use JDK 25 and access to the plugin's Grounds packages. The plugin uses `gg.grounds:cinematic-editor:0.3.0`. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
 
 ```sh
-./gradlew test build -PcinematicLibrary=/absolute/path/to/library-cinematic
+./gradlew test build
 ```
 
-Replace the example path with the library checkout directory.
+For local development, add `-PcinematicLibrary=/absolute/path/to/library-cinematic` to substitute your checkout for the published library.
 
 The resulting `paper/build/libs/plugin-scene-editor-paper.jar` contains the shared camera core, route editor and Paper adapter. Use it as the Scene Editor in a build server with BuildSystem installed. The camera adapter was tested on Paper 26.4.1. Minestom is not needed.
 

@@ -3,7 +3,7 @@ title: "Cinematic library"
 description: "Sample camera paths, follow moving targets and control timed playback from Java or Kotlin."
 ---
 
-[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/v0.1.0) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
+[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/v0.3.0) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
 
 <CardGroup cols={2}>
   <Card
@@ -22,9 +22,9 @@ description: "Sample camera paths, follow moving targets and control timed playb
   </Card>
 </CardGroup>
 
-## Install version 0.1.0
+## Install version 0.3.0
 
-The [0.1.0 release](https://github.com/groundsgg/library-cinematic/releases/tag/v0.1.0) provides three Maven modules on GitHub Packages. Use JDK 25. Supply your GitHub username and a token with package read access through the environment. The [standalone example](#use-from-a-standalone-java-project) also works without package credentials.
+The [0.3.0 release](https://github.com/groundsgg/library-cinematic/releases/tag/v0.3.0) provides three Maven modules on GitHub Packages. Use JDK 25. Supply your GitHub username and a token with package read access through the environment. The [standalone example](#use-from-a-standalone-java-project) also works without package credentials.
 
 ```kotlin
 repositories {
@@ -40,7 +40,7 @@ repositories {
 }
 
 dependencies {
-    implementation("gg.grounds:cinematic-core:0.1.0")
+    implementation("gg.grounds:cinematic-core:0.3.0")
 }
 ```
 
@@ -55,7 +55,7 @@ With JDK 25 installed, run these commands from a fresh checkout. Gradle resolves
 ./gradlew -p examples/java run
 ```
 
-The [Java example](https://github.com/groundsgg/library-cinematic/tree/v0.1.0/examples/java) is a separate Gradle build. It reads the version from `version.txt` and resolves `gg.grounds:cinematic-core` from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library. See [Contributing and releases](/reference/libraries/cinematic/contributing) for API documentation and package checks.
+The [Java example](https://github.com/groundsgg/library-cinematic/tree/v0.3.0/examples/java) is a separate Gradle build. It reads the version from `version.txt` and resolves `gg.grounds:cinematic-core` from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library. See [Contributing and releases](/reference/libraries/cinematic/contributing) for API documentation and package checks.
 
 The core requires no server, player account, Grounds services, private repositories, resource packs or credentials. Supply your own clock and world coordinates. Host-specific playback, permissions and networking belong in separate adapters.
 
@@ -100,17 +100,17 @@ Yaw and pitch use degrees. Zero faces +Z, positive yaw turns toward −X and pos
 
 For Minestom, set `playback.aim = moving` for one viewer. Supply target positions relative to the playback anchor. Return `null` if the subject disappears. The camera then uses the shot's pan or the path's original look target. Live tracking uses elapsed time across the whole sequence. Each recorded pan starts on its own shot clock.
 
-Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
+Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
 
 ## Sharing routes between platforms
 
 The `cinematic-editor` module exposes `CameraDraft`, `RouteEditor`, `DraftFiles` and `routeGeometry` in `gg.grounds.cinematic.editor`. It depends on the core and Gson. It has no Minecraft server or Grounds service dependencies. Java callers should import the editor package and recompile. The Minestom package retains Kotlin aliases for `CameraDraft` and `CameraNode`.
 
-Use `CameraDraft.fromJson(json)` for [draft versions 1–5](/reference/libraries/cinematic/formats). With at least two points, use `draft.flight` for motion alone or `draft.compile()` for the pan and event timeline as well. Call `routeGeometry(draft, selected)` with a zero-based point index or `null` for the overview. Each beam describes two absolute endpoints, width and tint. Labels carry a role, point number and timing. Hosts handle language, visibility, permissions and entity lifetime.
+Use `CameraDraft.fromJson(json)` for [draft versions 1–6](/reference/libraries/cinematic/formats). With at least two points, use `draft.flight` for motion alone or `draft.compile()` for the pan and event timeline as well. Call `routeGeometry(draft, selected)` with a zero-based point index or `null` for the overview. Each beam describes two absolute endpoints, width and tint. Labels carry a role, point number and timing. Hosts handle language, visibility, permissions and entity lifetime.
 
 ## Reusable camera paths and sequences
 
-A [camera path](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
+A [camera path](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
 
 ```kotlin
 val files = CinematicFiles(Path.of("examples/cinematics"))
@@ -135,9 +135,9 @@ Create one `PreviewClock(plan)` and `CueTrack(plan, output, packed)` per viewer.
 - Call `track.seek(clock.seconds)` and snap the camera to `plan.sample(clock.seconds)`. Seeking restores the latest caption and visual effects without playing skipped sounds. Future arrivals fire again after a backwards jump.
 - Normal transitions use the animated pack passes. Interrupting a transition switches that ramp to the pack's static intensity levels until it finishes.
 
-## Studio integration in the 0.3.0 test branch
+## Studio integration
 
-Use the [Studio source branch](https://github.com/groundsgg/library-cinematic/tree/feat/cinematic-studio-030) for these APIs. Keep a separate `RouteEditor` per viewer. Loading or recovering a document clears its history. Check `canUndo` and `canRedo` before offering the corresponding edit commands.
+Keep a separate `RouteEditor` per viewer. Loading or recovering a document clears its history. Check `canUndo` and `canRedo` before offering the corresponding edit commands.
 
 Call `StudioFiles(workspace).claim(id)` before opening a writable document. A null result means you can offer a read-only snapshot. Keep the returned lease open until the session ends. Close it in a finally block on disconnect, world change, failed load or shutdown. The OS releases locks after process termination. Leave lock files in place. Configure a shared lock-capable directory for writers of the same files, separate from published assets. Save changes with `checkpoint(viewerId, draft)`, recover with `editor.recover(store.recover(viewerId))` and discard the checkpoint after a successful manual save.
 
