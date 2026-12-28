@@ -1,0 +1,98 @@
+---
+title: "Cinematic asset formats"
+description: "Choose JSON versions for camera drafts, paths and sequences, define cue effects and validate references with JShell."
+---
+
+Use UTF-8 JSON. The editor saves a draft for further editing. An export creates a path and a sequence. One sequence can use the same path multiple times with different captions, pans and effects.
+
+| Asset       | File under the asset directory | Root fields                                | Reader                 |
+| ----------- | ------------------------------ | ------------------------------------------ | ---------------------- |
+| Draft       | `<id>.json`                    | `version`, `points`, optional `pan`        | `CameraDraft.fromJson` |
+| Camera path | `paths/<id>.json`              | `type: "camera-path"`, `version`, `points` | `CameraPath.fromJson`  |
+| Sequence    | `sequences/<id>.json`          | `type: "cinematic"`, `version`, `shots`    | `Cinematic.fromJson`   |
+
+IDs match `[a-z0-9_-]{1,48}`. Pass the ID without a directory or extension. The file readers accept regular files up to 256 KiB each. Export requires both target names to be unused. Later edits to the draft leave exported files unchanged.
+
+## Choosing the version
+
+Use the first applicable row for each document. The writers select the version from the actual content.
+
+| Content                                                   | Draft | Sequence |
+| --------------------------------------------------------- | ----- | -------- |
+| Any cue with non-default `effects`, with or without a pan | 4     | 3        |
+| A pan without custom effects                              | 3     | 2        |
+| A point event or hard cut without a pan or custom effects | 2     | 1        |
+| Basic motion                                              | 1     | 1        |
+
+A camera path always uses version 1. Store cuts on its points. Store events and pans on the shot that uses the path. Drafts have no `type` field. Omit unused optional objects. Changing only the version number can make a document unreadable.
+
+## Points and shots
+
+- Follow the [draft](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/routes/timeline.json) and [path](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/paths/terrace.json) examples. Each point needs `position` and `lookAt` as three finite numbers in XYZ order, `holdSeconds` from 0 to 600, `speed` from 0.1 to 100 blocks per second and `easing` set to `CONSTANT` or `SMOOTHSTEP`. Coordinates are limited to ±30,000,000. Adjacent positions must differ. Keep the target distinct from the camera throughout the flight.
+- A draft can hold up to 128 points. Playback and export require at least two. The route editor also limits the preview to 3,200 blocks and 8,192 vertices. For a stationary pan, use a hold on a point.
+- In drafts, put the outgoing `cut` boolean inside the optional [timeline object](#point-timeline). On a path, include `cut` on every point and omit `timeline`. A cut holds the outgoing pose until the next arrival. The final point has no outgoing leg.
+- A sequence contains 1–128 ordered shots. Each requires a `path` ID and a `cues` array, which may be empty. Use one cue per referenced point. Include `point` (one-based), `caption`, `sound`, `grade` and `transition`. Use the same values as the draft timeline. See [two shots on one path](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/sequences/reprise.json).
+- An optional [pan](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/sequences/pan.json) belongs at the draft root or inside a shot. Its 1–128 keys use strictly increasing seconds relative to the shot, within the flight duration. Yaw and pitch are degrees. Pitch ranges from −90 to 90.
+- Optional [effect settings](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/sequences/layers.json) belong inside an event. Transition duration uses milliseconds. See [supported durations and strengths](#layering-effects). Color, bloom, vignette and bars can persist across shots. Set or clear them explicitly when a shot needs a different look.
+
+## Point timeline
+
+A `CameraNode` stores its cue and outgoing leg. Routes without events, hard cuts or pans keep the version 1 schema. Version 2 adds a `timeline` object to each point with non-default settings. Points may omit the entire object. When present it has the following required fields. Version 4 also accepts [effect settings](#layering-effects).
+
+```json
+{
+  "caption": "Look up",
+  "sound": "WIND",
+  "grade": "WARM",
+  "transition": "BARS_IN",
+  "cut": false
+}
+```
+
+Captions accept up to 64 characters without control characters. Sounds are `NONE`, `CLICK`, `WIND`, `PORTAL` or `SPLASH`. Grades are `KEEP`, `CLEAR`, `WARM`, `NOIR`, `VIGNETTE` or `BLOOM`. Transitions are `NONE`, `FADE_IN`, `FADE_OUT`, `BARS_IN` or `BARS_OUT`. A cut holds the pose until the next arrival. Use `Flight.segments` to draw paths with gaps at cuts.
+
+Create a new `Timeline(draft)` per playback and call `advance(elapsedSeconds)` with the camera clock. Each arrival, including point zero, emits its zero-based index and cue once. The host renders the effects and handles cleanup. Paper and Minestom share `CueTrack` for subtitle timing, sounds, grades, transitions and cuts. For a custom adapter implement `CueOutput`, advance the track once per tick, then check `finished` to allow final cues to finish. Release the output on completion, skip or interruption.
+
+## Layering effects
+
+Build the matching pack with `./gradlew :examples:minestom:cinematicPack`. Try `/sequence layers pack` in the Minestom demo after enabling it. The [example](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/sequences/layers.json) combines a warm grade, vignette and bloom with half-height letterboxing, then fades to black.
+
+Add an optional `effects` object to a cue. Drafts that use it export as version 4 and sequences as version 3. Older documents retain their defaults.
+
+```json
+{
+  "durationMs": 1500,
+  "strength": 50,
+  "vignette": 75,
+  "bloom": 25
+}
+```
+
+- Fade and letterbox transitions accept durations of 250, 650, 1000, 1500, 2000 or 3000 milliseconds. Strength is the peak opacity or bar height in percent, with choices of 25, 50, 75 or 100. Defaults are 650 and 100. Use the same strength on the reverse transition to avoid a jump.
+- Vignette and bloom each accept 0–100 percent in steps of five. Omit a layer to retain its current value or set it to zero to disable it. Explicit layers override the matching legacy grade. Use WARM or NOIR for independent color grading.
+- The pack animates normal transitions per frame. Pause, seek and interrupted ramps use matching static levels. Without pack support, camera motion, captions and sounds still work.
+
+## Validate before playback
+
+Compile against the target asset directory to catch missing paths, out-of-range cue numbers and pans longer than their paths. Parsing a sequence alone cannot check those references. With the Minestom distribution built, run this from the [library repository root](https://github.com/groundsgg/library-cinematic/tree/62e0dc08438852153c2523f3a522902472ef03d6) using JDK 25.
+
+```sh
+./gradlew :examples:minestom:installDist
+jshell --class-path 'examples/minestom/build/install/minestom/lib/*'
+```
+
+Paste the following into JShell.
+
+```java
+import gg.grounds.cinematic.editor.*;
+import java.nio.file.*;
+var draft = CameraDraft.fromJson(Files.readString(Path.of("examples/routes/timeline.json")));
+draft.compile().getDuration()
+var files = new CinematicFiles(Path.of("examples/cinematics"));
+for (var id : java.util.List.of("reprise", "pan", "layers")) {
+    var plan = files.load(id);
+    System.out.println(id + " " + plan.getDuration() + " seconds");
+}
+```
+
+Use `/exit` to leave JShell. Replace the example paths and IDs to check your own files. Loading validates the files and references. Check the actual world, chunk visibility and resource pack on the playback server.

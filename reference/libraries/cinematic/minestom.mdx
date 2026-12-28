@@ -1,0 +1,117 @@
+---
+title: "Minestom camera demo"
+description: "Run the local demo, edit a path, load the optional resource pack and integrate playback into a Minestom host."
+---
+
+Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/62e0dc08438852153c2523f3a522902472ef03d6). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
+
+Run `./gradlew :examples:minestom:run` with JDK 25. Connect a Java Edition 26.4.1 client to `127.0.0.1:25589`. The offline test server listens on loopback only. Keep it local. It creates a disposable world with lit landmarks.
+
+- Use `/sequence reprise` for two shots on the same path with different captions. With the optional pack active, use `/sequence reprise pack` to see the warm and monochrome passes. The Gradle demo reads `examples/cinematics/`. A standalone distribution reads `cinematics/` in its working directory unless you set `-Dcinematic.assets=<directory>`. Copy both `paths/` and `sequences/` from a Paper export to that directory. Coordinates are absolute in the demo.
+- Use `/shortflight` for the 24-second turn or `/longflight` for the 64-second, 512-block crossing. Press Shift or use `/skip` to return. You can also launch with `--args=short` or `--args=long` to start six seconds after spawn.
+- The player stays at the position where playback began. A private empty display carries the view. A second player should retain their own view. Verify both normal completion and early exit. Check the original terrain and movement after each return.
+- The long route looks back at its fixed target after crossing the midpoint. Watch terrain loading on both sides of the crossing and at the far end.
+
+## In-game route editor
+
+The local demo opens the editor on join. Select a hotbar slot and right-click to use its tool. Open slot 9 to exit, then use `/cine` to return. You can also use `/cine tools`, `/cine exit` and `/cine help`.
+
+| Slot | Action                                                    |
+| ---- | --------------------------------------------------------- |
+| 1    | Add a camera point at eye level.                          |
+| 2    | Aim at a cube and select it.                              |
+| 3    | Move the selected point to your current view.             |
+| 4    | Set the selected point's target to your eye position.     |
+| 5    | Edit speed, hold time and easing in one dialog.           |
+| 6, 7 | Select the previous or next point, wrapping at both ends. |
+| 8    | Preview the route. Press Shift to stop.                   |
+| 9    | Open the editor menu to manage routes and points.         |
+
+The menu asks before overwriting an existing file. Select a point to insert before it or delete it.
+
+The hotbar uses client-only inventory packets. The editor intercepts inventory clicks, drops, swaps and world interactions while active. Leaving resends your current server inventory and restores the original selected slot. Save before disconnecting. Leaving the tools keeps your draft in memory during the session.
+
+Double-tap Jump to fly in the demo. Look toward your subject, run `/cine add`, move and repeat. Each point captures your eye position and a target five blocks ahead. A solid cyan line with direction arrows follows your route. Green marks the start and red marks the end. Only you see these numbered displays. Click a number in `/cine list` or run `/cine select 2` to see the arrival time, incoming travel time and dashed yellow sightline. Return with `/cine overview`. No pack is needed.
+
+| Command                                | Result                                                               |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `/cine list`                           | Show coordinates and timing. Numbering starts at 1.                  |
+| `/cine insert 2`                       | Insert your view before point 2.                                     |
+| `/cine target 2`                       | Set point 2’s viewing target to your current eye position.           |
+| `/cine move 2`                         | Replace point 2 with your view and keep its timing.                  |
+| `/cine delete 2`                       | Remove point 2.                                                      |
+| `/cine speed 1 4`                      | Travel from point 1 to 2 at an average of four blocks per second.    |
+| `/cine ease 1 smooth`                  | Ease into and out of that leg. Use `constant` for steady speed.      |
+| `/cine hold 2 1.5`                     | Pause at point 2 for 1.5 seconds.                                    |
+| `/cine hide`, `/cine show`             | Toggle your markers. Editing shows them again.                       |
+| `/cine play`                           | Hide the displays and fly your route. Press Shift to stop.           |
+| `/cine save tower`, `/cine load tower` | Write or replace your local file, or open it in the editor.          |
+| `/cine clear`, `/cine undo`            | Clear the draft or toggle the last change. Undo also covers loading. |
+
+Files live under `cinematics/<player-uuid>/<name>.json` relative to the server working directory. Names use 1–48 lowercase ASCII letters, digits, underscores or hyphens. Use `CameraDraft.fromJson` and `toJson` for editable drafts. Each point has absolute XYZ arrays for `position` and `lookAt`, a `holdSeconds` value, and outgoing `speed` and `easing` (`CONSTANT` or `SMOOTHSTEP`). A single point can be saved. Playback needs at least two.
+
+The demo works best near spawn or along the positive X axis within the preloaded corridor. The editor accepts up to 128 points, 3200 blocks and 8192 path vertices. It keeps up to 384 nearby displays within 48 blocks. To embed it, register `CameraEditor`, provide your own permission and playback callbacks, forward `PlayerPacketEvent` to `packet` and `PlayerCustomClickEvent` to `click`, call `tick(player)` on player ticks and `forget(player)` on departure. Scope the directory to a single world. This local file store runs synchronously and assumes trusted builders.
+
+## Recording a pan in the editor
+
+Add two camera points, face the starting direction and run `/cine pan 0`. Turn toward the final direction and run `/cine pan end`. Use `/cine pan 1.5` for an intermediate key. Recording at an existing time replaces that key. The optional final argument `constant` or `smoothstep` controls the entire pan. Use `/cine pan remove 2` to remove the second key in time order, `/cine pan clear` to restore path targets, or `/cine undo` to undo the last change.
+
+The Minestom demo plays the draft with `/cine play`. When embedding `CameraEditor`, set `previewDraft` to render the full draft using `Playback.sequence(draft.compile(), ...)`. The original flight callback receives only the path.
+
+Pan times scale proportionally when a route edit changes total duration. Removing all but one camera point clears the pan. Drafts with pans use version 3, or version 4 when they also contain custom effect settings. Export keeps the pan in the sequence and leaves the path reusable.
+
+## Integrating the experimental adapter
+
+The optional `cinematic-minestom` module targets Minestom `2026.12.17a-26.4.1`. The host supplies Minestom, schedules `Playback.tick(System.nanoTime())` on player ticks and owns input routing. Serialize operations per connection. Call `skip()` on explicit skip and `close()` before transfer, disconnect, replacement or shutdown. Give a session exclusive camera ownership. An interrupted session must never resume on another connection.
+
+Implement `DisplayCamera.Terrain` for your world. Preparation may wait up to five seconds. During playback a missing window fails the flight. The demo preloads a narrow corridor and sends a moving window of terrain packets to one viewer. It assumes a static test world. It does not migrate entity tracking or confirm client rendering. Production hosts must integrate their own chunk and visibility policies.
+
+## Clean view and optional post effects
+
+The default presentation sends a spectator view only to the camera viewer. The player's actual server game mode stays unchanged. On Java Edition 26.4.1 this hides the hand, normal crosshair, hotbar, health and hunger during the test flight. Exit restores the current server mode and ability flags. Use `Presentation(cleanView = false)` if your host handles the view itself.
+
+The host must retain control of movement and interactions during a flight. Spectator controls, crosshairs over interactable targets, chat, local tutorial prompts, debug overlays and other plugins' UI can still appear. Pause your own overlays for the duration of the camera session. This is not a client-wide F1 toggle.
+
+Build the optional pack with `./gradlew :examples:minestom:cinematicPack`. Put `examples/minestom/build/packs/cinematic-pack-26.4.1.zip` in the client's resource pack folder and activate it before using the demo commands.
+
+| Command     | Effect                                   |
+| ----------- | ---------------------------------------- |
+| `/vignette` | Gradually darkens the edges of the image |
+| `/noir`     | High-contrast grayscale                  |
+| `/warm`     | Warm color grade                         |
+
+The regular flights work without this pack. The demo trusts manual pack selection. In an integration, confirm that the matching assets loaded before requesting custom effects. Pass an ordered list of effect keys to combine passes. The host owns coordination with other users of the post-effect channel and supplies the currently desired effects on exit.
+
+```kotlin
+val presentation = Presentation(
+    effects = listOf(Key.key("cinematic:warm"), Key.key("cinematic:vignette")),
+    underlyingEffects = { currentHostEffects() },
+)
+val camera = DisplayCamera(player, terrain, presentation)
+```
+
+With no effect keys the adapter leaves the post-effect channel untouched.
+
+## Timed effects
+
+Run `/cinema` with the **built ZIP** enabled. The 24-second demo opens from black, brings in letterbox bars, ramps the vignette up and down, adds a soft bloom around highlights and fades to black before returning control. The ZIP build runs `TimelineShader.generate` on the keyframes in `BakeShowcase.kt` to create `assets/cinematic/shaders/include/showcase.glsl`. Rebuild and reload the ZIP whenever these keys change.
+
+Use `Presentation(effects = listOf(Key.key("cinematic:showcase")))` for the baked clip. A single post effect evaluates all channels every rendered frame, starting when the client first renders it. Its clock follows Minecraft game time and can drift from server playback during lag. Keep clips under 600 seconds. Skip removes the effect immediately.
+
+For timelines defined at runtime, pass the tracks to the camera instead.
+
+```kotlin
+val timeline = EffectTimeline(
+    EffectTrack(Effect.FADE, listOf(EffectKey(0.0, 1.0), EffectKey(2.0, 0.0))),
+    EffectTrack(Effect.LETTERBOX, listOf(EffectKey(0.0, 0.0), EffectKey(2.0, 1.0))),
+)
+val camera = DisplayCamera(player, terrain, timeline = timeline)
+```
+
+Each channel uses strictly increasing times in seconds and strengths from 0 to 1. It starts at zero before its first key and holds its last value. The default interpolation is smoothstep. Choose `Easing.CONSTANT` for a linear ramp. Runtime playback samples the camera and effects at the same elapsed time. Skip releases the presentation immediately.
+
+Minestom applies static keys first, then bloom, vignette, letterbox and fade. The runtime adapter uses 20 nonzero levels per channel and sends changed combinations only. Maximum letterboxing covers 12.5% at each edge. Bloom uses a local 25-tap highlight filter. Test shader cost and visible stepping on your target devices.
+
+## Shared adapter checks
+
+The Gradle test fixtures provide `DemoRoutes.corner()` (five points, 24 seconds) and `DemoRoutes.longFlight()` (512 blocks, 64 seconds). Compare both adapters at identical elapsed times. With a world origin aligned to chunk boundaries the short path crosses x = 16. The long path tests distance numerically. Chunk visibility, camera motion and private editor displays still require in-client verification.

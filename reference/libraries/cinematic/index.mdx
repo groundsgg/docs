@@ -1,0 +1,112 @@
+---
+title: "Cinematic library"
+description: "Sample camera paths, follow moving targets and control timed playback from Java or Kotlin."
+---
+
+[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/62e0dc08438852153c2523f3a522902472ef03d6) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
+
+<CardGroup cols={2}>
+  <Card
+    title="Minestom demo"
+    icon="play"
+    href="/reference/libraries/cinematic/minestom"
+  >
+    Fly an example route or build a host adapter.
+  </Card>
+  <Card
+    title="Asset formats"
+    icon="file-code"
+    href="/reference/libraries/cinematic/formats"
+  >
+    Read, export and validate JSON files.
+  </Card>
+</CardGroup>
+
+## Use from a standalone Java project
+
+With JDK 25 installed, run these commands from a fresh checkout. Gradle resolves public dependencies and places the snapshot in a local directory inside this checkout.
+
+```sh
+./gradlew :cinematic-core:publishAllPublicationsToDemoRepository
+./gradlew -p examples/java run
+```
+
+The [Java example](https://github.com/groundsgg/library-cinematic/tree/62e0dc08438852153c2523f3a522902472ef03d6/examples/java) is a separate Gradle build. It consumes the Maven coordinate `gg.grounds:cinematic-core:0.1.0-SNAPSHOT` from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library. The prototype has no hosted release yet.
+
+The core requires no server, player account, Grounds services, private repositories, resource packs or credentials. Supply your own clock and world coordinates. Host-specific playback, permissions and networking belong in separate adapters.
+
+## Sampling a flight
+
+```kotlin
+import gg.grounds.cinematic.core.*
+
+val focus = Vec3(8.0, 3.0, 5.0)
+val flight = Flight(
+    points = listOf(
+        Point(Vec3(0.0, 2.0, 0.0), focus),
+        Point(Vec3(5.0, 4.0, 1.0), focus, holdSeconds = 1.0),
+        Point(Vec3(12.0, 2.0, 3.0), focus)
+    ),
+    legs = listOf(Leg(speed = 4.0), Leg(seconds = 3.0)),
+    totalSeconds = 10.0
+)
+val pose = flight.sample(2.5)
+val preview = flight.polyline(maxDeviation = 0.02)
+```
+
+All times use seconds. Positions and targets share one coordinate system in blocks. Translate both by the host anchor. Construct once per edit and sample from elapsed monotonic time. The host owns chunk preparation, orientation, camera control and cleanup.
+
+- Centripetal Catmull-Rom is the default. Choose `Curve.LINEAR` for straight segments. A bounded adaptive chord table approximates travel distance. The preview uses the same curves with a separate spatial tolerance.
+- Each leg uses blocks per second or an explicit duration. A requested total scales flexible durations proportionally after reserving holds and fixed durations. Arrival times precede holds. Smoothstep eases each selected leg independently, stopping at its boundaries.
+- The target interpolates between adjacent targets using eased travel progress. Sampling clamps to the clip. Invalid parameters or a sampled camera coinciding with its target throw `IllegalArgumentException`. Hosts must release camera ownership on failure.
+- Preview vertices approximate geometry. Obtain time markers by sampling at integer seconds. Several seconds can occupy one position during a hold.
+
+## Panning and tracking
+
+Use a pan to turn independently of travel speed. The camera can rotate during a hold. A live target can instead follow a moving subject, such as a vehicle.
+
+```kotlin
+val pan = Pan(listOf(PanKey(0.0, 170.0, 0.0), PanKey(3.0, -170.0, 12.0)))
+val turning = flight.sample(1.5, pan)
+val moving = Aim { seconds, _ -> Vec3(seconds, 2.0, 4.0) }
+val tracking = flight.sample(1.5, moving)
+```
+
+Yaw and pitch use degrees. Zero faces +Z, positive yaw turns toward −X and positive pitch looks down. Adjacent keys take the shortest yaw turn, so use intermediate keys for longer rotations. A pan holds its first and last orientations outside the key range. Smoothstep eases into and out of each key. Use `Easing.CONSTANT` for uniform angular speed.
+
+For Minestom, set `playback.aim = moving` for one viewer. Supply target positions relative to the playback anchor. Return `null` if the subject disappears. The camera then uses the shot's pan or the path's original look target. Live tracking uses elapsed time across the whole sequence. Each recorded pan starts on its own shot clock.
+
+Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
+
+## Sharing routes between platforms
+
+The `cinematic-editor` module exposes `CameraDraft`, `RouteEditor`, `DraftFiles` and `routeGeometry` in `gg.grounds.cinematic.editor`. It depends on the core and Gson. It has no Minecraft server or Grounds service dependencies. Java callers should import the editor package and recompile. The Minestom package retains Kotlin aliases for `CameraDraft` and `CameraNode`.
+
+Use `CameraDraft.fromJson(json)` for [draft versions 1–4](/reference/libraries/cinematic/formats). With at least two points, use `draft.flight` for motion alone or `draft.compile()` for the pan and event timeline as well. Call `routeGeometry(draft, selected)` with a zero-based point index or `null` for the overview. Each beam describes two absolute endpoints, width and tint. Labels carry a role, point number and timing. Hosts handle language, visibility, permissions and entity lifetime.
+
+## Reusable camera paths and sequences
+
+A [camera path](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/62e0dc08438852153c2523f3a522902472ef03d6/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
+
+```kotlin
+val files = CinematicFiles(Path.of("examples/cinematics"))
+val plan = files.load("reprise")
+val cursor = plan.timeline()
+val pose = plan.sample(elapsedSeconds)
+cursor.advanceTo(elapsedSeconds) { arrival -> render(arrival.cue) }
+```
+
+Create one cursor per playback and advance it with the same clock used for sampling. At a join the camera cuts to the incoming shot. If the outgoing and incoming points share a timestamp, both arrivals fire in that order. Effects persist until another cue changes them. For custom rendering, Minestom's `Playback(plan, anchor, view) { arrival -> ... }` manages its own cursor and calls the host for each arrival.
+
+For the built-in Minestom renderer use `Playback.sequence(plan, anchor, player, terrain, packed = packLoaded)`. It owns the cursor, private camera, captions and sounds. Pack effects default to off. Enable them only after the viewer has loaded the matching pack. Supply a `Presentation` with `underlyingEffects` if another system manages the player's post effects. Tick and close the returned playback like a regular flight.
+
+Use `files.export(id, draft)` to split an existing draft into two new files. IDs match `[a-z0-9_-]{1,48}`. Loading resolves all paths and validates cue references before playback. For other storage backends, use `Cinematic.fromJson(text).compile { id -> CameraPath.fromJson(readPath(id)) }`. The resolver runs once per distinct ID per compilation.
+
+## Preview controls for host applications
+
+Create one `PreviewClock(plan)` and `CueTrack(plan, output, packed)` per viewer. Start ticking after camera preparation. Use `clock.tick(monotonicNanoseconds)` for the pose and cue time. Check completion after advancing the cues. Keep a paused camera on the displayed pose even if a live target moves.
+
+- Call `clock.pause()` and `track.freeze(clock.seconds)` to hold the current frame. The host stops its own active sounds. Call `clock.resume()` to continue on the next tick.
+- Call `clock.jump(index)`, `clock.previous()` or `clock.next()` to pause on a point. Indices start at zero. Simultaneous arrivals at a cut share one visible stop.
+- Call `track.seek(clock.seconds)` and snap the camera to `plan.sample(clock.seconds)`. Seeking restores the latest caption and visual effects without playing skipped sounds. Future arrivals fire again after a backwards jump.
+- Normal transitions use the animated pack passes. Interrupting a transition switches that ramp to the pack's static intensity levels until it finishes.
