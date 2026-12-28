@@ -224,7 +224,8 @@
                 "pages": [
                   "reference/libraries/cinematic/index",
                   "reference/libraries/cinematic/minestom",
-                  "reference/libraries/cinematic/formats"
+                  "reference/libraries/cinematic/formats",
+                  "reference/libraries/cinematic/contributing"
                 ]
               },
               {
