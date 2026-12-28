@@ -3,7 +3,7 @@ title: "Minestom camera demo"
 description: "Run the local demo, edit a path, load the optional resource pack and integrate playback into a Minestom host."
 ---
 
-Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/64b40b6a0ec4df9778af3cd75431f8097d4db462). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
+Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/47e758cd5f3d8079e47f48dc863e93706be4083c). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
 
 Run `./gradlew :examples:minestom:run` with JDK 25. Connect a Java Edition 26.4.1 client to `127.0.0.1:25589`. The offline test server listens on loopback only. Keep it local. It creates a disposable world with lit landmarks.
 
@@ -63,6 +63,32 @@ Pan times scale proportionally when a route edit changes total duration. Removin
 ## Integrating the experimental adapter
 
 The optional `cinematic-minestom` module targets Minestom `2026.12.17a-26.4.1`. The host supplies Minestom, schedules `Playback.tick(System.nanoTime())` on player ticks and owns input routing. Serialize operations per connection. Call `skip()` on explicit skip and `close()` before transfer, disconnect, replacement or shutdown. Give a session exclusive camera ownership. An interrupted session must never resume on another connection.
+
+### Control a flight
+
+Use one playback per viewer. The first tick starts preparation automatically. Call `start(now)` if you want to request preparation explicitly. Pass monotonic nanoseconds from the same clock to every tick.
+
+```kotlin
+val run = Playback.sequence(plan, anchor, player, terrain)
+run.completion.thenAccept { result -> onFinished(result) }
+run.start(System.nanoTime())
+```
+
+Continue ticking during pauses to detect world changes. The example uses the following controls for the active viewer.
+
+| Demo command                | API                             | Effect                            |
+| --------------------------- | ------------------------------- | --------------------------------- |
+| `/pause`                    | `run.pause()`                   | Hold the displayed frame          |
+| `/resume`                   | `run.resume()`                  | Rebase the clock on the next tick |
+| `/slow`, `/normal`, `/fast` | `run.speed = 0.5`, `1.0`, `2.0` | Scale future time intervals       |
+| `/skip`                     | `run.skip()`                    | Finish with `SKIPPED`             |
+| `/stopflight`               | `run.stop()`                    | Finish with `INTERRUPTED`         |
+
+The completion stage resolves after cleanup. Natural completion yields `COMPLETED`. Timeout, playback errors and cleanup errors yield `FAILED`. Exceptions from tick operations still reach the host. A callback can start a replacement once the previous camera is released. Remove the old session by identity to avoid discarding its replacement.
+
+At normal speed, new transitions use the resource pack's client clock. Paused and rate-adjusted transitions use discrete shader levels driven by the playback clock. One-shot sounds already sent to the client continue at their original speed. Resuming does not replay them.
+
+### Terrain and connection lifecycle
 
 Implement `DisplayCamera.Terrain` for your world. Preparation may wait up to five seconds. During playback a missing window fails the flight. The demo preloads a narrow corridor and sends a moving window of terrain packets to one viewer. It assumes a static test world. It does not migrate entity tracking or confirm client rendering. Production hosts must integrate their own chunk and visibility policies.
 
