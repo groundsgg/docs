@@ -13,12 +13,26 @@ Du brauchst eine geladene BuildSystem-Welt und `grounds.scene.edit`. Für Speich
 4. Mit `/cine play` siehst du einen Marker auf der Strecke. Mit Slot 8 oder `/cine camera` siehst du die Fahrt durch die Kamera.
 5. Speichere mit `/cine save intro`. Mit `/cine exit` kehrst du zum Bauen zurück. Lade die Strecke später in derselben Welt mit `/cine load intro`.
 
-<Warning>
-  **Speichere vor dem Verlassen, Weltwechsel oder Disconnect.** Der offene
-  Entwurf geht dabei verloren. Falls jemand die Datei inzwischen geändert hat,
-  speichere deine Fassung unter einem anderen Namen, bevor du die gemeinsame
-  Datei neu lädst.
-</Warning>
+## Studio auf dem Bauserver
+
+Öffne mit `/cine studio` die Modusauswahl. Der aktive Modus ist mit einem ausgefüllten Kreis markiert. Die Hotbar wechselt mit dem Modus. Für die gewohnte Steuerung wähle **Kamera**. Im Modus **Darsteller** wählst du mit einem Linksklick auf einen grünen Wegpunkt die Figur aus. Mit Slot 3 fügst du an deinem Standort einen Wegpunkt hinzu. In **Audio**, **Effekte**, **Umgebung** und **Sequenz** bearbeitest du mit Slot 1 den ausgewählten Kamerapunkt. Unter **Einstellungen** erreichst du die Hilfslinien und Spuren.
+
+Mit `/cine layers` schaltest du Kamerapfad, Blickrichtung, Darstellerwege, Tonmarken und Ereignismarken einzeln um. Wähle einen Kamerapunkt, um seine Blickrichtung zu sehen. Die blauen Tonmarken und roten Ereignismarken stehen seitlich am Punkt.
+
+### Einen Ausschnitt prüfen
+
+1. Lade `/cine load market` in der Testwelt `market`. Speichere mit `/cine save mein_markt` eine eigene Kopie unter einem freien Namen.
+2. Starte `/cine external`. Du kannst dich frei bewegen. Die goldenen Kanten zeigen, wo die Kamera steht und wohin sie blickt. In der Außenansicht siehst du die Szene auch während einer Schwarzblende. Für Shader, Farbfilter und Balken wechsle mit `/cine camera` in die Kamerasicht.
+3. Halte mit `/cine seek 7` bei Sekunde sieben an. Über Slot 9 oder `/cine transport` erreichst du die Wiedergabe. Mit `/cine step -1` gehst du 50 Millisekunden zurück.
+4. Setze mit `/cine loop 6 9` eine Schleife. Wähle mit `/cine rate 0.5` halbes Tempo. Starte mit `/cine resume` und halte mit `/cine pause` an. In der Außenansicht kannst du dafür auch Slot 8 verwenden.
+5. Ändere im Stand über `/cine actor guard` eine Animation. Prüfe mit `/cine camera` dieselbe Stelle aus Kamerasicht. Mit `/cine resume` läuft die geänderte Fahrt weiter.
+6. Mit `/cine mix` schaltest du Spuren stumm oder hörst und siehst nur die ausgewählte Solospur. Die Auswahl gilt für deine Vorschau. Beende die Schleife mit `/cine loop off` und die Vorschau mit F.
+
+### Gemeinsam arbeiten und Entwürfe retten
+
+Pro benanntem Entwurf kann eine Person schreiben. Andere sehen beim Laden die letzte gespeicherte Fassung und können sie abspielen. Lade nach der Freigabe erneut, um selbst zu bearbeiten. Wenn sich die Datei außerhalb des Editors geändert hat, speichere deine Fassung unter einem anderen Namen.
+
+Mit `/cine undo` und `/cine redo` kannst du bis zu 64 Änderungen zurücknehmen und wiederholen. Beim Laden beginnt ein neuer Verlauf. Der Editor sichert Änderungen alle 40 Server-Ticks und beim Verlassen. Mit `/cine recover` öffnest du die letzte persönliche Sicherung dieser Welt als unbenannte Kopie. Speichere sie unter einem neuen Namen. Ein Export bleibt dabei unverändert.
 
 ## Werkzeuge und Vorschau
 
@@ -79,3 +93,57 @@ Für die Minestom-Demo kopierst du beide Dateien in die gleichnamigen Unterordne
 - **Keine Filter oder Balken** – Akzeptiere das passende Resourcepack beim Verbinden. Prüfe mit dem Serverteam die Pack-URL und den SHA-1-Wert. Die Kamera, Untertitel und Geräusche funktionieren auch ohne Pack.
 - **Die Fahrt bricht ab** – Stelle dich näher an die Strecke. Die Kamera muss für deinen Client sichtbar bleiben und die benötigten Chunks müssen geladen sein.
 - **Die Sequenz lässt sich nicht laden** – Prüfe die Welt, den Namen und alle referenzierten Pfade. Ein Entwurf allein reicht für `/cine sequence` nicht aus.
+
+## Darsteller im Studio
+
+<Note>
+  Du brauchst einen Editor mit Cinematic 0.3.0 und eine Map-Pipeline, die
+  Sequenzen der Version 5 lesen kann.
+</Note>
+
+### Die Marktplatz-Szene ausprobieren
+
+In der vorbereiteten Testwelt gelangst du mit `/worlds tp market` zum Platz. Warte, bis das Resourcepack geladen ist. Starte die exportierte Fahrt mit `/cine sequence market`. Nach drei Sekunden tritt die Wache aus dem Tor. Die Kamera folgt ihr, die Wache bleibt stehen, winkt und schaut zur Kamera. Die Fahrt endet mit einer Blende.
+
+Mit der Sprungtaste pausierst du die Fahrt oder setzt sie fort. Links und rechts springst du zwischen Kamerapunkten. Mit **F** beendest du die Vorschau. Die Wache verschwindet und du erhältst die Kontrolle zurück.
+
+### Eine eigene Variante erstellen
+
+1. Lade mit `/cine load market` den bearbeitbaren Entwurf. Speichere ihn mit `/cine save mein_markt` unter einem freien Namen.
+2. Öffne `/cine actor` und wähle **guard**. Die grüne Linie zeigt den Weg der Wache. Die türkise Linie zeigt die Kamerafahrt.
+3. Unter **Weg** kannst du den ausgewählten Punkt zu dir verschieben. Tempo und Haltezeit gelten für den Weg ab diesem Punkt. Bei **Schnitt** springt die Figur nach der Haltezeit direkt zum nächsten Punkt.
+4. Unter **Animationen** wählst du einen verfügbaren Clip aus. Für den Gruß verwende `wave`, Start `7.3`, Dauer `2`, Tempo `1`. Ein neuer Clip mit derselben Startzeit ersetzt den alten. Andere Clips dürfen sich nicht überschneiden.
+5. Unter **Blickziele** bestimmst du Start, Übergangsdauer und Anker. Mit **Kamera auf Darsteller** folgt die Kamera der Figur. Mit **Blickziel setzen** schaut die Figur zum ausgewählten Ziel.
+6. Prüfe mit `/cine camera` den Entwurf. Mit `/cine undo` nimmst du den letzten Bearbeitungsschritt zurück. Speichere erneut und exportiere mit `/cine export mein_markt`. Spiele den Export mit `/cine sequence mein_markt` ab.
+
+**Der Export schlägt fehl?** Prüfe zuerst, ob Weg, Haltezeiten, Blickwechsel und Clips in die Kamerafahrt passen. Verwende einen neuen Exportnamen, wenn unter dem bisherigen Namen bereits ein Pfad oder eine Sequenz existiert.
+
+### Eigene Rollen hinzufügen
+
+Öffne **Darsteller**, gib eine eindeutige ID wie `wache` ein und wähle das Modell. Die eingebauten Varianten `guard`, `miner` und `scout` verwenden Vanilla-Ausrüstung. Weitere Modelle hängen vom installierten Katalog und dem Resourcepack ab.
+
+- **Bei dir platzieren** erstellt eine temporäre Figur an deiner Position.
+- **NPC kopieren** verwendet einen vorhandenen NPC als persönliche Vorlage. Das Original behält seinen Platz.
+- **Für alle steuern** übernimmt einen vorhandenen Darsteller während der Vorschau. Du brauchst zusätzlich `grounds.scene.save` und `grounds.scene.cinematic.world`. Eine zweite Sitzung kann dieselbe Figur erst übernehmen, wenn die erste sie freigibt.
+
+Für Tests kann das Serverteam einen Rüstungsständer mit einer eindeutigen Markierung wie `cine.wache` bereitstellen. Du musst ihn sehen können und dich innerhalb von 64 Blöcken pro Achse befinden. Wenn die Szene diese Vorlage referenziert, muss der Zielserver den Bezeichner ebenfalls auflösen können.
+
+### Beispiel ohne Menü
+
+Die folgenden Befehle setzen eine vorhandene Kamerafahrt mit mindestens zehn Sekunden Laufzeit voraus. Stelle dich zunächst an den Start der Wache.
+
+```text
+/cine actor wache add model guard
+```
+
+Gehe acht Blöcke weiter. Der nächste Befehl legt am vorherigen Punkt drei Sekunden Halt und dann zwei Blöcke pro Sekunde fest.
+
+```text
+/cine actor wache point 2 3 walk
+/cine actor wache clip wave 7.3 2
+/cine actor wache focus 2 1.2 head
+/cine actor wache look 7 camera head 0.45
+/cine camera
+```
+
+Mit `/cine actor wache rename torwache` änderst du die ID einschließlich der Verweise in den Blickspuren.

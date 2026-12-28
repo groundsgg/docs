@@ -29,12 +29,12 @@ A camera path always uses version 1. Store cuts on its points. Store events and 
 
 ## Points and shots
 
-- Follow the [draft](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/routes/timeline.json) and [path](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/paths/terrace.json) examples. Each point needs `position` and `lookAt` as three finite numbers in XYZ order, `holdSeconds` from 0 to 600, `speed` from 0.1 to 100 blocks per second and `easing` set to `CONSTANT` or `SMOOTHSTEP`. Coordinates are limited to ±30,000,000. Adjacent positions must differ. Keep the target distinct from the camera throughout the flight.
+- Follow the [draft](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/routes/timeline.json) and [path](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/paths/terrace.json) examples. Each point needs `position` and `lookAt` as three finite numbers in XYZ order, `holdSeconds` from 0 to 600, `speed` from 0.1 to 100 blocks per second and `easing` set to `CONSTANT` or `SMOOTHSTEP`. Coordinates are limited to ±30,000,000. Adjacent positions must differ. Keep the target distinct from the camera throughout the flight.
 - A draft can hold up to 128 points. Playback and export require at least two. The route editor also limits the preview to 3,200 blocks and 8,192 vertices. For a stationary pan, use a hold on a point.
 - In drafts, put the outgoing `cut` boolean inside the optional [timeline object](#point-timeline). On a path, include `cut` on every point and omit `timeline`. A cut holds the outgoing pose until the next arrival. The final point has no outgoing leg.
-- A sequence contains 1–128 ordered shots. Each requires a `path` ID and a `cues` array, which may be empty. Use one cue per referenced point. Include `point` (one-based), `caption`, `sound`, `grade` and `transition`. Use the same values as the draft timeline. See [two shots on one path](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/reprise.json).
-- An optional [pan](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/pan.json) belongs at the draft root or inside a shot. Its 1–128 keys use strictly increasing seconds relative to the shot, within the flight duration. Yaw and pitch are degrees. Pitch ranges from −90 to 90.
-- Optional [effect settings](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/layers.json) belong inside an event. Transition duration uses milliseconds. See [supported durations and strengths](#layering-effects). Color, bloom, vignette and bars can persist across shots. Set or clear them explicitly when a shot needs a different look.
+- A sequence contains 1–128 ordered shots. Each requires a `path` ID and a `cues` array, which may be empty. Use one cue per referenced point. Include `point` (one-based), `caption`, `sound`, `grade` and `transition`. Use the same values as the draft timeline. See [two shots on one path](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/reprise.json).
+- An optional [pan](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/pan.json) belongs at the draft root or inside a shot. Its 1–128 keys use strictly increasing seconds relative to the shot, within the flight duration. Yaw and pitch are degrees. Pitch ranges from −90 to 90.
+- Optional [effect settings](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/layers.json) belong inside an event. Transition duration uses milliseconds. See [supported durations and strengths](#layering-effects). Color, bloom, vignette and bars can persist across shots. Set or clear them explicitly when a shot needs a different look.
 
 ## Point timeline
 
@@ -56,7 +56,7 @@ Create a new `Timeline(draft)` per playback and call `advance(elapsedSeconds)` w
 
 ## Layering effects
 
-Build the matching pack with `./gradlew :examples:minestom:cinematicPack`. Try `/sequence layers pack` in the Minestom demo after enabling it. The [example](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/layers.json) combines a warm grade, vignette and bloom with half-height letterboxing, then fades to black.
+Build the matching pack with `./gradlew :examples:minestom:cinematicPack`. Try `/sequence layers pack` in the Minestom demo after enabling it. The [example](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/layers.json) combines a warm grade, vignette and bloom with half-height letterboxing, then fades to black.
 
 Add an optional `effects` object to a cue. Drafts that use it export as version 4 and sequences as version 3. Older documents retain their defaults.
 
@@ -75,7 +75,7 @@ Add an optional `effects` object to a cue. Drafts that use it export as version 
 
 ## Scene tracks
 
-Use a `scene` object inside a point cue. Run `/sequence storm` to see the [example sequence](https://github.com/groundsgg/library-cinematic/blob/v0.1.0/examples/cinematics/sequences/storm.json) in the Minestom demo.
+Use a `scene` object inside a point cue. Run `/sequence storm` to see the [example sequence](https://github.com/groundsgg/library-cinematic/blob/v0.3.0/examples/cinematics/sequences/storm.json) in the Minestom demo.
 
 ```json
 {
@@ -95,7 +95,7 @@ An event is a namespaced marker. The namespace accepts 1–48 lowercase letters,
 
 ## Validate before playback
 
-Compile against the target asset directory to catch missing paths, out-of-range cue numbers and pans longer than their paths. Parsing a sequence alone cannot check those references. With the Minestom distribution built, run this from the [library repository root](https://github.com/groundsgg/library-cinematic/tree/v0.1.0) using JDK 25.
+Compile against the target asset directory to catch missing paths, out-of-range cue numbers and pans longer than their paths. Parsing a sequence alone cannot check those references. With the Minestom distribution built, run this from the [library repository root](https://github.com/groundsgg/library-cinematic/tree/v0.3.0) using JDK 25.
 
 ```sh
 ./gradlew :examples:minestom:installDist
@@ -117,3 +117,15 @@ for (var id : java.util.List.of("reprise", "pan", "layers")) {
 ```
 
 Use `/exit` to leave JShell. Replace the example paths and IDs to check your own files. Loading validates the files and references. Check the actual world, chunk visibility and resource pack on the playback server.
+
+## Actor tracks
+
+A nonempty `stage` selects draft version 6 and sequence version 5. Camera paths stay at version 1. Older documents retain their previous encoding when edited without a stage. Deploy an actor-aware reader before exporting these scenes.
+
+- `stage.actors` holds up to 32 roles with unique local IDs. A role has a `source` of `MODEL`, `TEMPLATE` or `WORLD`, a host lookup key called `reference`, and arrays for `points`, `clips` and `gaze`. World control requires an explicit grant. The names `camera`, `player`, `fixed` and `recorded` are reserved.
+- Each waypoint describes feet position, yaw in degrees, hold in seconds, outgoing speed in blocks per second, motion and a cut flag. Custom movement specifies a model clip. Each route starts at zero and the last position persists.
+- Clip windows use absolute start and duration in seconds. A manual clip overrides movement or speech. A completed one-shot yields to automatic motion. An unsupported automatic clip falls back to idle or the neutral pose. Renderers may honor the optional blend time.
+- `stage.focus` controls camera tracking. Actor gaze uses the same keys. Each key defines start, target, anchor, offset, transition duration and easing. Fixed targets use the offset as an absolute scene position. A missing target or a target coinciding with the eye falls back to the recorded view.
+- Each role accepts 1–128 points, up to 128 clip windows and up to 128 gaze keys. Keep each track ordered. Overlapping clip windows or gaze transitions are invalid. The timing budget is the sum of shot durations, excluding any trailing camera shake.
+
+Compile before acquiring resources. An unresolved world or template binding must fail before the viewer takes control of the camera. Use one actor session per viewer and keep all coordinates in the same scene space as the camera.

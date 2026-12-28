@@ -3,17 +3,17 @@ title: "Edit cinematics on Paper"
 description: "Set up the Paper editor, build camera paths in game and preview a sequence in a BuildSystem world."
 ---
 
-Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/26e9c13bc44f5dc9b1f00a66846af359e387ef27) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
+Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tree/main) to record flights in a build world. For a German walkthrough, see [Kamerafahrten erstellen](/build/content/cinematics/builder-de).
 
 ## Build the plugin
 
-Use JDK 25 and access to the plugin's Grounds packages. The linked plugin revision includes the editor by default through `gg.grounds:cinematic-editor:0.1.0`. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
+Use JDK 25 and access to the plugin's Grounds packages. The plugin uses `gg.grounds:cinematic-editor:0.3.0`. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
 
 ```sh
 ./gradlew test build
 ```
 
-For local library development, add `-PcinematicLibrary=/absolute/path/to/library-cinematic` to substitute your checkout for the published dependency.
+For local development, add `-PcinematicLibrary=/absolute/path/to/library-cinematic` to substitute your checkout for the published library.
 
 The resulting `paper/build/libs/plugin-scene-editor-paper.jar` contains the shared camera core, route editor and Paper adapter. Use it as the Scene Editor in a build server with BuildSystem installed. The camera adapter was tested on Paper 26.4.1. Minestom is not needed.
 
@@ -23,9 +23,23 @@ The resulting `paper/build/libs/plugin-scene-editor-paper.jar` contains the shar
 2. Add points at eye level. Use Next or Previous to select a point, then move it, aim it at your current eye position or change its timing. Choose the movement and apply the timing values together.
 3. Preview the route with `/cine play`. A private marker follows the trajectory in world space. Choose Camera flight or run `/cine camera` to see the shot through a private camera. Hold Sneak to return to the editor or use `/cine stop` for either preview.
 4. Save with `/cine save intro` and `grounds.scene.save`. Another builder can use `/cine load intro` in the same world. If the file exists, load its current revision before replacing it. A conflict leaves your draft open so you can save under a different name.
-5. Save before `/cine exit`, changing worlds or disconnecting. All three actions discard the open draft and remove its displays.
+5. Save before `/cine exit`, changing worlds or disconnecting. All three actions close your session, release the writer lock and remove your displays.
 
-Routes live in `<world>/cinematics/<name>.json` alongside the scene. The plugin reads draft versions 1–5. A pan requires at least version 3 and custom effect settings require version 4. Scene settings require version 5. See the [asset format reference](/reference/libraries/cinematic/formats). See [Map bundles](#map-bundles) for export and validation.
+Routes live in `<world>/cinematics/<name>.json` alongside the scene. The plugin reads draft versions 1–6. A pan requires at least version 3 and custom effect settings require version 4. Scene settings require version 5. Actor stages require version 6. See the [asset format reference](/reference/libraries/cinematic/formats). See [Map bundles](#map-bundles) for export and validation.
+
+## Studio sessions
+
+Open `/cine studio` to change your hotbar. The camera, actor, audio, effects, environment, sequence and settings modes share your selection and history. Use `/cine layers` for path, sightline, actor routes, audio and event markers. In actor mode, left-click a green waypoint to pick its actor.
+
+Use `/cine external` to move around a private gold camera guide. Fades, letterboxing and color filters only appear through the shot camera. Switching views keeps the playhead and the selected lens filter. Open playback controls with slot 9. Use slots 6 and 7 to step 50 ms, and slot 8 to pause or resume. Switch to `/cine camera` to check the same moment from inside the shot. Use F to stop.
+
+- `/cine seek 7` pauses at seven seconds. `/cine step -1` moves back one frame.
+- `/cine loop 6 9` repeats from six seconds up to nine. Seeking outside clears the loop. Use `/cine loop off` to clear it manually.
+- `/cine rate 0.5` sets half speed. The range is 0.1 to 4.
+- `/cine mix` mutes or isolates actors, audio, effects, environment or captions for your preview. Solo takes precedence over mute.
+- Pause, edit the draft and use `/cine resume`. The preview recompiles at the held time. If the route is shorter, it clamps to the new end. Use `/cine undo` and `/cine redo` for up to 64 changes within the open document.
+
+One writer holds a named draft. Other viewers can load its saved revision for a read-only preview and reload after release. Personal backups live in `plugins/GroundsSceneEditor/studio/<world-id>/`. The editor checks for changes every 40 ticks and on exit. Use `/cine recover` in the same world to open your latest checkpoint as a private copy. Save it under a new name. Backups and locks are local to the configured storage. Keep all writers for a build world on the same workspace.
 
 ## Map bundles
 

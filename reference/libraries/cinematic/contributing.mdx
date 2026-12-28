@@ -26,8 +26,8 @@ The Java example resolves only the core. The consumer resolves the Minestom adap
 3. Review the changelog, `version.txt` and `.release-please-manifest.json` together. Test the proposed version locally, replacing the example below with the candidate version.
 
 ```sh
-./gradlew publishAllPublicationsToDemoRepository -PversionOverride=0.1.0
-./gradlew -p examples/consumer run -PcinematicVersion=0.1.0
+./gradlew publishAllPublicationsToDemoRepository -PversionOverride=0.3.0
+./gradlew -p examples/consumer run -PcinematicVersion=0.3.0
 ```
 
 ## Verify publication
@@ -39,7 +39,7 @@ Check that GitHub Packages contains `cinematic-core`, `cinematic-editor` and `ci
 To reproduce the package check, set `GITHUB_ACTOR` and `GITHUB_TOKEN` in your environment with package read access and run the following command using the published version.
 
 ```sh
-./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.1.0
+./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.3.0
 ```
 
 If verification fails, inspect the package versions and dependency metadata before retrying. Rerun only the failed verification job when publication succeeded.
