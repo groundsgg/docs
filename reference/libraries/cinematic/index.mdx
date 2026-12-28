@@ -134,3 +134,13 @@ Create one `PreviewClock(plan)` and `CueTrack(plan, output, packed)` per viewer.
 - Call `clock.jump(index)`, `clock.previous()` or `clock.next()` to pause on a point. Indices start at zero. Simultaneous arrivals at a cut share one visible stop.
 - Call `track.seek(clock.seconds)` and snap the camera to `plan.sample(clock.seconds)`. Seeking restores the latest caption and visual effects without playing skipped sounds. Future arrivals fire again after a backwards jump.
 - Normal transitions use the animated pack passes. Interrupting a transition switches that ramp to the pack's static intensity levels until it finishes.
+
+## Studio integration in the 0.3.0 test branch
+
+Use the [Studio source branch](https://github.com/groundsgg/library-cinematic/tree/feat/cinematic-studio-030) for these APIs. Keep a separate `RouteEditor` per viewer. Loading or recovering a document clears its history. Check `canUndo` and `canRedo` before offering the corresponding edit commands.
+
+Call `StudioFiles(workspace).claim(id)` before opening a writable document. A null result means you can offer a read-only snapshot. Keep the returned lease open until the session ends. Close it in a finally block on disconnect, world change, failed load or shutdown. The OS releases locks after process termination. Leave lock files in place. Configure a shared lock-capable directory for writers of the same files, separate from published assets. Save changes with `checkpoint(viewerId, draft)`, recover with `editor.recover(store.recover(viewerId))` and discard the checkpoint after a successful manual save.
+
+Use `clock.seek(seconds)` or `clock.step(frames)` to pause on a frame. Call `clock.loop(start, end)` to repeat an interval. Check `clock.wraps` before and after each tick. For any seek or wrap, rebuild the visual state with `track.seek(clock.seconds)`, sample the environment and render the actors at the new time. Skip delivery of one-shot host events during reconstruction. On ordinary ticks use `track.advance(clock.seconds, clock.speed != 1.0)`. Set `clock.speed` between 0.1 and 4 and freeze ongoing transitions when changing rates.
+
+For an external view, render the eight beams returned by `frustum(pose.position, pose.lookAt)` privately. Keep the viewer in control of their movement. Release all guides on exit.

@@ -13,12 +13,26 @@ Du brauchst eine geladene BuildSystem-Welt und `grounds.scene.edit`. Für Speich
 4. Mit `/cine play` siehst du einen Marker auf der Strecke. Mit Slot 8 oder `/cine camera` siehst du die Fahrt durch die Kamera.
 5. Speichere mit `/cine save intro`. Mit `/cine exit` kehrst du zum Bauen zurück. Lade die Strecke später in derselben Welt mit `/cine load intro`.
 
-<Warning>
-  **Speichere vor dem Verlassen, Weltwechsel oder Disconnect.** Der offene
-  Entwurf geht dabei verloren. Falls jemand die Datei inzwischen geändert hat,
-  speichere deine Fassung unter einem anderen Namen, bevor du die gemeinsame
-  Datei neu lädst.
-</Warning>
+## Studio auf dem Bauserver
+
+Öffne mit `/cine studio` die Modusauswahl. Der aktive Modus ist mit einem ausgefüllten Kreis markiert. Die Hotbar wechselt mit dem Modus. Für die gewohnte Steuerung wähle **Kamera**. Im Modus **Darsteller** wählst du mit einem Linksklick auf einen grünen Wegpunkt die Figur aus. Mit Slot 3 fügst du an deinem Standort einen Wegpunkt hinzu. In **Audio**, **Effekte**, **Umgebung** und **Sequenz** bearbeitest du mit Slot 1 den ausgewählten Kamerapunkt. Unter **Einstellungen** erreichst du die Hilfslinien und Spuren.
+
+Mit `/cine layers` schaltest du Kamerapfad, Blickrichtung, Darstellerwege, Tonmarken und Ereignismarken einzeln um. Wähle einen Kamerapunkt, um seine Blickrichtung zu sehen. Die blauen Tonmarken und roten Ereignismarken stehen seitlich am Punkt.
+
+### Einen Ausschnitt prüfen
+
+1. Lade `/cine load market` in der Testwelt `market`. Speichere mit `/cine save mein_markt` eine eigene Kopie unter einem freien Namen.
+2. Starte `/cine external`. Du kannst dich frei bewegen. Die goldenen Kanten zeigen, wo die Kamera steht und wohin sie blickt.
+3. Halte mit `/cine seek 7` bei Sekunde sieben an. Über Slot 9 oder `/cine transport` erreichst du die Wiedergabe. Mit `/cine step -1` gehst du 50 Millisekunden zurück.
+4. Setze mit `/cine loop 6 9` eine Schleife. Wähle mit `/cine rate 0.5` halbes Tempo. Starte mit `/cine resume` und halte mit `/cine pause` an. In der Außenansicht kannst du dafür auch Slot 8 verwenden.
+5. Ändere im Stand über `/cine actor guard` eine Animation. Prüfe mit `/cine camera` dieselbe Stelle aus Kamerasicht. Mit `/cine resume` läuft die geänderte Fahrt weiter.
+6. Mit `/cine mix` schaltest du Spuren stumm oder hörst und siehst nur die ausgewählte Solospur. Die Auswahl gilt für deine Vorschau. Beende die Schleife mit `/cine loop off` und die Vorschau mit F.
+
+### Gemeinsam arbeiten und Entwürfe retten
+
+Pro benanntem Entwurf kann eine Person schreiben. Andere sehen beim Laden die letzte gespeicherte Fassung und können sie abspielen. Lade nach der Freigabe erneut, um selbst zu bearbeiten. Wenn sich die Datei außerhalb des Editors geändert hat, speichere deine Fassung unter einem anderen Namen.
+
+Mit `/cine undo` und `/cine redo` kannst du bis zu 64 Änderungen zurücknehmen und wiederholen. Beim Laden beginnt ein neuer Verlauf. Der Editor sichert Änderungen alle 40 Server-Ticks und beim Verlassen. Mit `/cine recover` öffnest du die letzte persönliche Sicherung dieser Welt als unbenannte Kopie. Speichere sie unter einem neuen Namen. Ein Export bleibt dabei unverändert.
 
 ## Werkzeuge und Vorschau
 
