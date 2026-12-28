@@ -1,0 +1,45 @@
+---
+title: "Contributing and releases"
+description: "Check the Cinematic API, test packaged artifacts and follow the Grounds release process."
+---
+
+## Check a change
+
+Use JDK 25 from the root of the library checkout. The wrapper resolves build tools and dependencies from public repositories. No Grounds server or package credentials are needed for local tests.
+
+```sh
+./gradlew test
+./gradlew spotlessApply
+./gradlew build publishAllPublicationsToDemoRepository
+./gradlew -p examples/java run
+./gradlew -p examples/consumer run
+```
+
+Dokka generates HTML under each module's `build/dokka/html` directory. Open `index.html` to review the API. The build fails on Dokka warnings, including missing public documentation. Review the content as well. Specify timing units, coordinate frames, resource ownership and error behavior in KDoc. Explain non-obvious decisions beside the code.
+
+The Java example resolves only the core. The consumer resolves the Minestom adapter and pulls in the editor and core transitively. It supplies its own Minestom dependency and plays four JSON sequences through a test camera. This checks packaging, final poses and cleanup. Use the [Minestom demo](/reference/libraries/cinematic/minestom) for visual checks in Minecraft.
+
+## Prepare a release
+
+1. Check open dependency updates in the affected repositories. Resolve conflicts, run required checks and merge the updates before releasing.
+2. Merge reviewed changes with Conventional Commit titles. On `main`, the shared Grounds Release Please workflow uses `RELEASE_PLEASE_TOKEN` to maintain the release PR. The initial version is configured in `release-please-config.json`.
+3. Review the changelog, `version.txt` and `.release-please-manifest.json` together. Test the proposed version locally, replacing the example below with the candidate version.
+
+```sh
+./gradlew publishAllPublicationsToDemoRepository -PversionOverride=0.1.0
+./gradlew -p examples/consumer run -PcinematicVersion=0.1.0
+```
+
+## Verify publication
+
+Merging the release PR lets Release Please create the GitHub release and its tag. Tags starting with `v` trigger the shared Grounds Gradle Publish workflow. The workflow removes the leading `v` and passes the version as `versionOverride`.
+
+Check that GitHub Packages contains `cinematic-core`, `cinematic-editor` and `cinematic-minestom` under `gg.grounds` at that version, with source and Javadoc jars. The follow-up job runs the separate consumer against GitHub Packages with read-only package access. Check both jobs before announcing a release.
+
+To reproduce the package check, set `GITHUB_ACTOR` and `GITHUB_TOKEN` in your environment with package read access and run the following command using the published version.
+
+```sh
+./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.1.0
+```
+
+If verification fails, inspect the package versions and dependency metadata before retrying. Rerun only the failed verification job when publication succeeded.

@@ -40,6 +40,13 @@
             ]
           },
           {
+            "group": "Cinematics",
+            "pages": [
+              "build/content/cinematics/paper",
+              "build/content/cinematics/builder-de"
+            ]
+          },
+          {
             "group": "Concepts",
             "pages": [
               "build/concepts/projects-and-teams",
@@ -212,6 +219,15 @@
             "group": "Development libraries",
             "pages": [
               "reference/development/jvm-modules/service-registry",
+              {
+                "group": "Cinematic library",
+                "pages": [
+                  "reference/libraries/cinematic/index",
+                  "reference/libraries/cinematic/minestom",
+                  "reference/libraries/cinematic/formats",
+                  "reference/libraries/cinematic/contributing"
+                ]
+              },
               {
                 "group": "NPC library",
                 "pages": [
