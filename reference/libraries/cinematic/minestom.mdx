@@ -3,7 +3,7 @@ title: "Minestom camera demo"
 description: "Run the local demo, edit a path, load the optional resource pack and integrate playback into a Minestom host."
 ---
 
-Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/v0.10.0). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
+Start in the [cinematic library checkout](https://github.com/groundsgg/library-cinematic/tree/v0.11.0). See the [Paper editor](/build/content/cinematics/paper) for build-server controls.
 
 Run `./gradlew :examples:minestom:run` with JDK 25. Connect a Java Edition 26.4.1 client to `127.0.0.1:25589`. The offline test server listens on loopback only. Keep it local. It creates a disposable world with lit landmarks.
 
@@ -183,7 +183,7 @@ The Gradle test fixtures provide `DemoRoutes.corner()` (five points, 24 seconds)
 
 ## Test scene actors
 
-Use Cinematic 0.10.0, JDK 25 and the same Java client as above. The standalone example has no NPC library or server dependency to install separately.
+Use Cinematic 0.11.0, JDK 25 and the same Java client as above. The standalone example has no NPC library or server dependency to install separately.
 
 ```bash
 ./gradlew :examples:minestom:run
@@ -211,8 +211,10 @@ Tick the playback as shown above. The provider should reserve a hidden visual du
 
 For synchronized groups, build each playback with the same compiled plan and its own private bindings. A shared world NPC needs a single controller. Never grant every viewer an independent lease on the same actor.
 
-### Optional NPC integration
+### Viewer services and NPCs
 
-Use `./gradlew -PwithNpc :cinematic-npc:build` with access to the GitHub Packages repository for `gg.grounds:npc-core:2.1.0`. Gradle reads `github.user` and `github.token` or the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`. The default standalone build excludes this adapter.
+The [market example](https://github.com/groundsgg/library-cinematic/tree/v0.11.0/examples/minestom) uses `StoryProviders` with `Playback.bindScene`. Give each viewer a dialogue port, locale supplier, line catalogue, actor provider, audio renderer, sound resolver and visual registry. The library creates fresh tracks on chapter entry and releases them on exit. Use `/story` for particle feedback or load the example pack and use `/storypack` for the vignette. Try both `/gate` and `/square`.
 
-Create one `NpcActors` registry per world. Its `provider` accepts a factory for private visuals and an optional authorized controller for world actors. An `NpcVisual` supplies the model, applies model-local part matrices at the requested root and releases its resources on close. The adapter samples the NPC model at the exact clip time. Keep the host's automatic animation driver suspended while a shared visual is under cinematic control and restore it on release.
+The default build includes `cinematic-npc`. Create one `NpcActors` registry per world. Its `provider` accepts a private visual factory and an optional authorized controller for world actors. An `NpcVisual` supplies clip durations and local anchors. Apply the sampled root, clip time and head rotation without advancing a second animation clock. Restore any shared actor’s previous driver on close.
+
+The [optional Grounds model bridge](https://github.com/groundsgg/library-cinematic/tree/v0.11.0/examples/grounds-npc) demonstrates the Grounds SDK. Only this extra build needs access to `gg.grounds:npc-core:2.1.0`. Run `./gradlew -PwithNpc :examples:grounds-npc:build` with package credentials.

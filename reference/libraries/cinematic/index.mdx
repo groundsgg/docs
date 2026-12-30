@@ -3,7 +3,7 @@ title: "Cinematic library"
 description: "Sample camera paths, follow moving targets and control timed playback from Java or Kotlin."
 ---
 
-[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/v0.10.0) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
+[Grounds Cinematic](https://github.com/groundsgg/library-cinematic/tree/v0.11.0) is an MIT-licensed JVM library. Run the following commands in the library checkout. You can use the core with Java or Kotlin without running a Minecraft server.
 
 <CardGroup cols={2}>
   <Card
@@ -22,9 +22,9 @@ description: "Sample camera paths, follow moving targets and control timed playb
   </Card>
 </CardGroup>
 
-## Install version 0.10.0
+## Install version 0.11.0
 
-The [0.10.0 release](https://github.com/groundsgg/library-cinematic/releases/tag/v0.10.0) provides three Maven modules on GitHub Packages. Use JDK 25. Supply your GitHub username and a token with package read access through the environment. The [standalone example](#use-from-a-standalone-java-project) also works without package credentials.
+The [0.11.0 release](https://github.com/groundsgg/library-cinematic/releases/tag/v0.11.0) provides eight Maven modules on GitHub Packages. Use JDK 25. Supply your GitHub username and a token with package read access through the environment. The [standalone example](#use-from-a-standalone-java-project) also works without package credentials.
 
 ```kotlin
 repositories {
@@ -40,24 +40,41 @@ repositories {
 }
 
 dependencies {
-    implementation("gg.grounds:cinematic-core:0.10.0")
+    implementation("gg.grounds:cinematic-core:0.11.0")
 }
 ```
 
-Choose `cinematic-core` for camera math, `cinematic-editor` for paths and JSON sequences or `cinematic-minestom` for playback. The editor includes the core transitively. The Minestom adapter pulls in both modules. Supply the [matching server dependency](/reference/libraries/cinematic/minestom) in your application.
+Choose the smallest module that covers your use case.
+
+| Module               | Use it for                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `cinematic-core`     | Sample paths, poses and pans on the JVM.                                                                       |
+| `cinematic-scene`    | Compile shots and drive actor, audio and visual tracks.                                                        |
+| `cinematic-dialogue` | Present localized lines and resolve interactive prompts.                                                       |
+| `cinematic-story`    | Load documents, validate references, instantiate templates and branch.                                         |
+| `cinematic-editor`   | Edit routes with history and shared studio sessions.                                                           |
+| `cinematic-npc`      | Render your own models at the sampled pose and manage exclusive world control.                                 |
+| `cinematic-minestom` | Run viewer playback, group decisions and editing tools on [Minestom](/reference/libraries/cinematic/minestom). |
+| `cinematic-paper`    | Drive a private display or attach the viewer to a tracked entity on Paper.                                     |
+
+### Paper playback
+
+Supply the Paper API at compile time. The [Java consumer](https://github.com/groundsgg/library-cinematic/tree/v0.11.0/examples/paper) shows camera lifecycle management. Create one `PaperCamera` per plugin and call `play(player, plan)` on the main thread. The adapter waits for display tracking and leaves the server-side player position unchanged. Keep the route inside chunks sent to the viewer. Close a session to cancel it and close the camera on shutdown.
+
+For an existing editor timeline, call `PaperPerspective.focus` with a tracked display. Close the perspective before removing the entity. The adapter uses Mojang-mapped client packets. Verify tracking, camera restoration and disconnects on your Paper version. Your host supplies dialogue, effects, audio and actor presentation.
 
 ## Use from a standalone Java project
 
 With JDK 25 installed, run these commands from the directory where you want to clone the repository. Gradle resolves public dependencies and places the artifacts in a local directory inside this checkout.
 
 ```sh
-git clone --branch v0.10.0 --depth 1 https://github.com/groundsgg/library-cinematic.git
+git clone --branch v0.11.0 --depth 1 https://github.com/groundsgg/library-cinematic.git
 cd library-cinematic
 ./gradlew build verifyDemoArchives
 ./gradlew -p examples/java run
 ```
 
-The [Java example](https://github.com/groundsgg/library-cinematic/tree/v0.10.0/examples/java) is a separate Gradle build. It reads the version from `version.txt` and resolves `gg.grounds:cinematic-editor` and its core dependency from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library and Gson. See [Contributing and releases](/reference/libraries/cinematic/contributing) for API documentation and package checks.
+The [Java example](https://github.com/groundsgg/library-cinematic/tree/v0.11.0/examples/java) is a separate Gradle build. It reads the version from `version.txt` and resolves `gg.grounds:cinematic-story` and its transitive dependencies from `build/demo-repo`. For your own project, point a Maven repository at the absolute path of that directory and include Maven Central for the Kotlin standard library and Gson. See [Contributing and releases](/reference/libraries/cinematic/contributing) for API documentation and package checks.
 
 The core requires no server, player account, Grounds services, private repositories, resource packs or credentials. Supply your own clock and world coordinates. Host-specific playback, permissions and networking belong in separate adapters.
 
@@ -102,17 +119,17 @@ Yaw and pitch use degrees. Zero faces +Z, positive yaw turns toward −X and pos
 
 For Minestom, set `playback.aim = moving` for one viewer. Supply target positions relative to the playback anchor. Return `null` if the subject disappears. The camera then uses the shot's pan or the path's original look target. Live tracking uses elapsed time across the whole sequence. Each recorded pan starts on its own shot clock.
 
-Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/v0.10.0/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/v0.10.0/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
+Try `/sequence pan` in the [Minestom demo](/reference/libraries/cinematic/minestom). The [example shot](https://github.com/groundsgg/library-cinematic/blob/v0.11.0/examples/cinematics/sequences/pan.json) turns for two seconds at rest, then the [path](https://github.com/groundsgg/library-cinematic/blob/v0.11.0/examples/cinematics/paths/terrace.json) accelerates and brakes smoothly. A pan raises the sequence version to at least 2. Each pan accepts 1–128 strictly increasing key times from zero through the shot duration. Custom effect settings take precedence and produce sequence version 3. Live targets are supplied by the host at runtime.
 
 ## Sharing routes between platforms
 
-Use `gg.grounds.cinematic.scene.CameraDraft` and `gg.grounds.cinematic.asset.DraftFiles` for storage. Import `RouteEditor` and `routeGeometry` from `gg.grounds.cinematic.editor`. The [package guide](https://github.com/groundsgg/library-cinematic/blob/v0.10.0/examples/PACKAGES.md) lists the Java and Kotlin imports for each module. You can run these examples without Minecraft or Grounds services.
+Use `gg.grounds.cinematic.scene.CameraDraft` and `gg.grounds.cinematic.asset.DraftFiles` for storage. Import `RouteEditor` and `routeGeometry` from `gg.grounds.cinematic.editor`. The [package guide](https://github.com/groundsgg/library-cinematic/blob/v0.11.0/examples/PACKAGES.md) lists the Java and Kotlin imports for each module. You can run these examples without Minecraft or Grounds services.
 
 Use `CameraDraft.fromJson(json)` for [draft versions 1–6](/reference/libraries/cinematic/formats). With at least two points, use `draft.flight` for motion alone or `draft.compile()` for the pan and event timeline as well. Call `routeGeometry(draft, selected)` with a zero-based point index or `null` for the overview. Each beam describes two absolute endpoints, width and tint. Labels carry a role, point number and timing. Hosts handle language, visibility, permissions and entity lifetime.
 
 ## Reusable camera paths and sequences
 
-A [camera path](https://github.com/groundsgg/library-cinematic/blob/v0.10.0/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/v0.10.0/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
+A [camera path](https://github.com/groundsgg/library-cinematic/blob/v0.11.0/examples/cinematics/paths/orbit.json) contains positions, look targets, holds, speed, easing and cuts. A [cinematic](https://github.com/groundsgg/library-cinematic/blob/v0.11.0/examples/cinematics/sequences/reprise.json) lists shots in playback order. Each shot references a path by ID and has its own `cues` array. Use an empty array for a shot without events. JSON point numbers start at 1. Kotlin indices start at 0. Each point accepts one cue per shot.
 
 ```kotlin
 val files = CinematicFiles(Path.of("examples/cinematics"))
