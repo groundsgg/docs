@@ -10,14 +10,15 @@ Use JDK 25 from the root of the library checkout. The wrapper resolves build too
 ```sh
 ./gradlew test
 ./gradlew spotlessApply
-./gradlew build publishAllPublicationsToDemoRepository
+./gradlew build verifyDemoArchives
 ./gradlew -p examples/java run
+./gradlew -p examples/kotlin run
 ./gradlew -p examples/consumer run
 ```
 
 Dokka generates HTML under each module's `build/dokka/html` directory. Open `index.html` to review the API. The build fails on Dokka warnings, including missing public documentation. Review the content as well. Specify timing units, coordinate frames, resource ownership and error behavior in KDoc. Explain non-obvious decisions beside the code.
 
-The Java example resolves only the core. The consumer resolves the Minestom adapter and pulls in the editor and core transitively. It supplies its own Minestom dependency and plays four JSON sequences through a test camera. This checks packaging, final poses and cleanup. Use the [Minestom demo](/reference/libraries/cinematic/minestom) for visual checks in Minecraft.
+The Java and Kotlin examples load the market scene through the editor module without a server. The Minestom consumer supplies its own server dependency and checks playback and cleanup. All three builds resolve the local packages in `build/demo-repo`. Use the [Minestom demo](/reference/libraries/cinematic/minestom) for visual checks in Minecraft.
 
 ## Prepare a release
 
@@ -26,8 +27,10 @@ The Java example resolves only the core. The consumer resolves the Minestom adap
 3. Review the changelog, `version.txt` and `.release-please-manifest.json` together. Test the proposed version locally, replacing the example below with the candidate version.
 
 ```sh
-./gradlew publishAllPublicationsToDemoRepository -PversionOverride=0.3.0
-./gradlew -p examples/consumer run -PcinematicVersion=0.3.0
+./gradlew build verifyDemoArchives -PversionOverride=0.8.0
+for example in java kotlin consumer; do
+  ./gradlew -p "examples/$example" run -PcinematicVersion=0.8.0
+done
 ```
 
 ## Verify publication
@@ -39,7 +42,7 @@ Check that GitHub Packages contains `cinematic-core`, `cinematic-editor` and `ci
 To reproduce the package check, set `GITHUB_ACTOR` and `GITHUB_TOKEN` in your environment with package read access and run the following command using the published version.
 
 ```sh
-./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.3.0
+./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.8.0
 ```
 
 If verification fails, inspect the package versions and dependency metadata before retrying. Rerun only the failed verification job when publication succeeded.
