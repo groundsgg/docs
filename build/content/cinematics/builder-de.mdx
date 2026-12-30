@@ -79,14 +79,52 @@ Leere Zeitfelder und **Beibehalten** setzen keinen neuen Wert. Das Feld **Plugin
 
 ## Entwurf und Export
 
-`/cine save intro` schreibt den bearbeitbaren Entwurf nach `<Welt>/cinematics/intro.json`. `/cine export intro` erstellt aus deinem aktuellen Stand zwei weitere Dateien.
+Mit `/cine save intro` speicherst du einen bearbeitbaren Entwurf unter `<Welt>/cinematics/intro.json`. Mit `/cine export intro` erstellst du eine eigenständige Szene unter `<Welt>/cinematics/scenes/intro.json`. Starte sie mit `/cine sequence intro`. Wähle für eine neue Szene eine freie ID mit 1–48 Zeichen aus `a–z`, `0–9`, `_` und `-`.
 
-- `paths/intro.json` enthält die Bewegung, Blickziele, Zeiten und Schnitte.
-- `sequences/intro.json` verweist auf den Pfad und enthält Schwenk und Ereignisse.
+## Einen Dialog mit zwei Enden verknüpfen
 
-Prüfe das Ergebnis mit `/cine sequence intro`. Ein Export überschreibt keine vorhandenen Dateien. Für eine neue Fassung kannst du etwa `intro_2` verwenden. Namen dürfen 1–48 Zeichen aus `a–z`, `0–9`, `_` und `-` enthalten.
+Du brauchst `grounds.scene.edit` und zum Exportieren `grounds.scene.save`. Deine Bauwelt braucht einen vorbereiteten Story-Katalog. Das Beispiel verwendet den Dialog `test:harbor` mit den erfolgreichen Endknoten `dock` und `light`. Ersetze die Namen durch die IDs aus deiner Welt.
 
-Für die Minestom-Demo kopierst du beide Dateien in die gleichnamigen Unterordner von `examples/cinematics/` im Bibliotheksprojekt. Starte dort `/sequence intro` oder mit aktiviertem Pack `/sequence intro pack`. Die Koordinaten bleiben absolut. In der Minestom-Demo startet `/cine play` direkt die Kamerafahrt.
+<Steps>
+  <Step title="Enden aufnehmen">
+    Lege die Kamerafahrt zum Steg an und speichere sie mit `/cine save pier`.
+    Speichere die Fahrt zum Leuchtturm als `beacon`. Lade anschließend die
+    Einstiegsroute. Stelle dich in die Nähe der Strecke.
+  </Step>
+  <Step title="Gespräch einsetzen">
+    Öffne `/cine dialogue` und wähle **Dialog verknüpfen und neue Szene
+    exportieren**. Wähle den Dialog, gib `harbor` als Szenennamen und `0.5` als
+    Startzeit in Sekunden ein. Wähle eine Darsteller-ID oder `-` für einen
+    Dialog ohne Darsteller.
+  </Step>
+  <Step title="Ausgänge zuordnen">
+    Wähle für `dock` die Route `pier` und für `light` die Route `beacon`.
+    Exportiere die Szene. Die Zuordnung greift erst am Ende des Gesprächs.
+    Zwischenfragen bleiben im Dialog.
+  </Step>
+  <Step title="Beide Wege testen">
+    Starte `/cine sequence harbor`. Wähle mit Mausrad oder A/D und bestätige mit
+    der Sprungtaste. Während der Text erscheint, deckt der erste Sprung die
+    Zeile auf. Schleichen beendet die Vorschau. Spiele die Szene noch einmal mit
+    der anderen Antwort.
+  </Step>
+</Steps>
+
+Mit diesem Befehl erzeugst du dieselbe Szene aus der aktiven Einstiegsroute.
+
+```text
+/cine story harbor 0.5 test:harbor - dock=pier light=beacon
+```
+
+Öffne mit `/cine open harbor pier` das Kapitel am Steg. Mit `/cine save harbor` speicherst du deine Änderungen an der Szene. Die ursprünglichen Entwürfe bleiben getrennt. Prüfe nach dem Map-Import auf der Lobby beide Wege mit `/cineplay harbor`.
+
+<Note>
+  Die Editor-Vorschau zeigt den Dialog in der Aktionsleiste und schneidet beim
+  Kapitelwechsel direkt zur nächsten Kamera. Aktionen wie das Öffnen des
+  Navigators und Live-Bedingungen verwenden im Editor den Pfad für nicht
+  verfügbare Dienste. Prüfe diese Aktionen sowie die Darstellung mit
+  Resourcepack in der Lobby.
+</Note>
 
 ## Wenn etwas fehlt
 
@@ -97,7 +135,7 @@ Für die Minestom-Demo kopierst du beide Dateien in die gleichnamigen Unterordne
 ## Darsteller im Studio
 
 <Note>
-  Du brauchst einen Editor mit Cinematic 0.3.0 und eine Map-Pipeline, die
+  Du brauchst einen Editor mit Cinematic 0.10.0 und eine Map-Pipeline, die
   Sequenzen der Version 5 lesen kann.
 </Note>
 
