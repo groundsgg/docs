@@ -27,9 +27,9 @@ The Java and Kotlin examples load the market scene through the editor module wit
 3. Review the changelog, `version.txt` and `.release-please-manifest.json` together. Test the proposed version locally, replacing the example below with the candidate version.
 
 ```sh
-./gradlew build verifyDemoArchives -PversionOverride=0.8.0
+./gradlew build verifyDemoArchives -PversionOverride=0.10.0
 for example in java kotlin consumer; do
-  ./gradlew -p "examples/$example" run -PcinematicVersion=0.8.0
+  ./gradlew -p "examples/$example" run -PcinematicVersion=0.10.0
 done
 ```
 
@@ -42,7 +42,7 @@ Check that GitHub Packages contains `cinematic-core`, `cinematic-editor` and `ci
 To reproduce the package check, set `GITHUB_ACTOR` and `GITHUB_TOKEN` in your environment with package read access and run the following command using the published version.
 
 ```sh
-./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.8.0
+./gradlew -p examples/consumer run -Preleased=true -PcinematicVersion=0.10.0
 ```
 
 If verification fails, inspect the package versions and dependency metadata before retrying. Rerun only the failed verification job when publication succeeded.

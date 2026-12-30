@@ -7,7 +7,7 @@ Use the [Paper scene editor](https://github.com/groundsgg/plugin-scene-editor/tr
 
 ## Build the plugin
 
-Use JDK 25 and access to the plugin's Grounds packages. The plugin uses `gg.grounds:cinematic-editor:0.3.0`. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
+Use JDK 25 and access to the plugin's Grounds packages. The plugin uses `gg.grounds:cinematic-editor:0.10.0`. Gradle reads GitHub Packages credentials from `github.user` and `github.token` in your user Gradle properties or from `GITHUB_USER` and `GITHUB_TOKEN`.
 
 ```sh
 ./gradlew test build
@@ -45,7 +45,7 @@ One writer holds a named draft. Other viewers can load its saved revision for a 
 
 Keep the world-local `cinematics/` directory intact when pushing or pulling a world. Editable drafts at its root can be incomplete. Export playable content with `/cine export intro` and try it with `/cine sequence intro` before pushing.
 
-The map validation change checks exported `paths/*.json` and `sequences/*.json` against the files in the same upload. A missing path, invalid point, overlong pan or malformed asset fails derivation with a `CINEMATIC` problem and a file path. Each export is limited to 256 KiB. Combined exports use the worker's scene byte limit. These checks require the updated map worker.
+Maps checks exported `scenes/*.json`, `paths/*.json` and `sequences/*.json` against the files in the same upload. A missing path, invalid point, overlong pan or malformed asset fails derivation with a `CINEMATIC` problem and a file path. Each export is limited to 256 KiB. Combined exports use the worker's scene byte limit. These checks require the updated map worker.
 
 ## Editing with the Paper hotbar
 
@@ -97,7 +97,7 @@ Build and serve the matching cinematic pack before previewing custom transitions
 
 ## Reusing a path
 
-Use `/cine export <id>` with scene save permission and at least two points. This takes a snapshot of your current edit in the build world's `cinematics/` directory. It creates `paths/<id>.json` for motion and `sequences/<id>.json` for the ordered shots and their events. Choose a new ID if either file exists. IDs use 1–48 lowercase ASCII letters, digits, underscores or hyphens.
+Use `/cine export <id>` with scene save permission and at least two points. This takes a snapshot of your current edit in the build world's `cinematics/` directory. It creates `scenes/<id>.json` with embedded paths and chapters. Choose a free ID. IDs use 1–48 lowercase ASCII letters, digits, underscores or hyphens.
 
 Use `/cine sequence <id>` to preview a sequence in this world without replacing your draft. Each shot references a path by ID. To try two shots with different events on the same path, copy the library's `examples/cinematics/paths` and `examples/cinematics/sequences` into the world's `cinematics/` directory and run `/cine sequence reprise` near the example coordinates.
 
@@ -117,6 +117,27 @@ The camera uses Mojang-mapped client packets and a private display. Verify the a
 
 For optional effects, build the pack with `./gradlew :examples:minestom:cinematicPack` in the cinematic checkout. Use `sha1sum examples/minestom/build/packs/cinematic-pack-26.4.1.zip` to obtain the hash. Serve that ZIP at a URL accessible to players and set the JVM properties `-Dcinematic.packUrl=<url>` and `-Dcinematic.packSha1=<40-hex-digit-hash>` before `-jar`. The plugin offers it to editors on join. Once the client confirms loading, you can choose `/cine camera vignette`, `/cine camera warm` or `/cine camera noir`. These choices apply to one preview and leave saved routes unchanged.
 
-## Play an export in Minestom
+## Compose a branching story
 
-Copy both export folders into the asset directory of the [Minestom demo](/reference/libraries/cinematic/minestom). On Paper, use `/cine sequence intro`. In the demo use `/sequence intro` or `/sequence intro pack` after activating the matching pack. Both use the same coordinates.
+Prepare the world with `dialogues/*.json`, `texts/<language>.json` and `context/host-catalog.json`. For the Maps import, include the matching `grounds/dialogue.json` profile and approved NPC bindings in `scene.json`. The operator must install the matching profile and assets on the runtime. Keep these files together throughout the map transfer.
+
+1. Save each ending as a route. Load the opening draft and open `/cine dialogue`.
+2. Select **Link dialogue and export a new scene**. Choose a catalogue ID, a start time and an optional actor. Assign one route per completed End node. Multiple answers can lead to the same exit.
+3. Preview the export with `/cine sequence <id>`. Scroll or press A/D to select. Jump reveals text or confirms the selection. Sneak stops the preview.
+4. Open a single-shot chapter with `/cine open <id> <chapter>` and save with `/cine save <id>`. Each editable chapter needs its own path.
+
+For example, if `test:harbor` has exits `dock` and `light`, run the following command with the opening draft active and both ending routes saved.
+
+```text
+/cine story harbor 0.5 test:harbor - dock=pier light=beacon
+```
+
+<Note>
+  The Paper preview uses the dialogue runtime with an action bar, cuts between
+  chapters and routes service calls through the unavailable branch. Test live
+  actions, transitions, voice and pack presentation on the target host.
+</Note>
+
+## Play the map in the lobby
+
+After import, use `/cineplay harbor` with scene edit permission. Repeat both choices and check the camera returns to the player. A private template copies a visible NPC from the map. Cinematic playback rejects shared world control. For a missing reference, check the reported chapter and field, the exact dialogue exit IDs, actor model, animation and audio keys.
